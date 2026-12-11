@@ -215,8 +215,8 @@ class PetalManager extends Command
             }
         }
         if (File::isFile(base_path('package.json'))) {
-            if (!$this->runCommand(['yarn', 'install'], 1800) ||
-                !$this->runCommand(['yarn', 'build:production'], 1800)) {
+            if (!$this->executeShellCommand(['yarn', 'install'], 1800) ||
+                !$this->executeShellCommand(['yarn', 'build:production'], 1800)) {
                 $this->error('Stock frontend assets could not be rebuilt.');
                 return self::FAILURE;
             }
@@ -523,7 +523,7 @@ class PetalManager extends Command
 
         try {
             $archive = $temporary . '/panel.tar.gz';
-            if (!$this->runCommand([
+            if (!$this->executeShellCommand([
                 'curl',
                 '--fail',
                 '--location',
@@ -549,7 +549,7 @@ class PetalManager extends Command
                     return false;
                 }
             }
-            if (!$this->runCommand([
+            if (!$this->executeShellCommand([
                 'tar',
                 '-xzf',
                 $archive,
@@ -750,7 +750,7 @@ class PetalManager extends Command
         return $process->isSuccessful();
     }
 
-    private function runCommand(array $command, int $timeout): bool
+    private function executeShellCommand(array $command, int $timeout): bool
     {
         $process = new Process($command, base_path());
         $process->setTimeout($timeout);
@@ -787,11 +787,11 @@ class PetalManager extends Command
             } catch (Throwable) {
                 continue;
             }
-            if ($lookup->isSuccessful() && $this->runCommand(array_merge(['chown', '-R', $user . ':' . $user], $directories), 300)) {
+            if ($lookup->isSuccessful() && $this->executeShellCommand(array_merge(['chown', '-R', $user . ':' . $user], $directories), 300)) {
                 return true;
             }
         }
 
-        return $this->runCommand(array_merge(['chmod', '-R', 'ug+rwX'], $directories), 300);
+        return $this->executeShellCommand(array_merge(['chmod', '-R', 'ug+rwX'], $directories), 300);
     }
 }

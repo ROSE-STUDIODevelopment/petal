@@ -77,7 +77,7 @@ class PetalUpdate extends Command
             }
             $this->info("Settings backup created: {$settingsFile}");
 
-            if (!$this->runCommand(['git', 'clone', '--quiet', '--depth', '1', '--branch', $branch, self::REPOSITORY, $temporaryDirectory], 600)) {
+            if (!$this->executeShellCommand(['git', 'clone', '--quiet', '--depth', '1', '--branch', $branch, self::REPOSITORY, $temporaryDirectory], 600)) {
                 throw new \RuntimeException('Could not fetch the Petal repository.');
             }
 
@@ -110,7 +110,7 @@ class PetalUpdate extends Command
             }
 
             if (File::isFile(base_path('package.json'))) {
-                if (!$this->runCommand(['yarn', 'build:production'], 1800)) {
+                if (!$this->executeShellCommand(['yarn', 'build:production'], 1800)) {
                     throw new \RuntimeException('The production frontend build failed.');
                 }
             }
@@ -310,7 +310,7 @@ class PetalUpdate extends Command
 
     private function runArtisan(array $arguments): bool
     {
-        return $this->runCommand(array_merge([PHP_BINARY, 'artisan'], $arguments), 1800);
+        return $this->executeShellCommand(array_merge([PHP_BINARY, 'artisan'], $arguments), 1800);
     }
 
     private function ensureFrontendDependencies(): bool
@@ -325,17 +325,17 @@ class PetalUpdate extends Command
             array_keys($manifest['devDependencies'] ?? [])
         );
         $missing = array_values(array_diff(self::FRONTEND_PACKAGES, $installed));
-        if ($missing !== [] && !$this->runCommand(array_merge(['yarn', 'add'], $missing), 1800)) {
+        if ($missing !== [] && !$this->executeShellCommand(array_merge(['yarn', 'add'], $missing), 1800)) {
             return false;
         }
 
-        return $this->runCommand(['yarn', 'install'], 1800);
+        return $this->executeShellCommand(['yarn', 'install'], 1800);
     }
 
     /**
      * @param array<int, string> $command
      */
-    private function runCommand(array $command, int $timeout): bool
+    private function executeShellCommand(array $command, int $timeout): bool
     {
         $process = new Process($command, base_path());
         $process->setTimeout($timeout);
@@ -376,14 +376,14 @@ class PetalUpdate extends Command
                 continue;
             }
 
-            if ($this->runCommand(array_merge(['chown', '-R', $user . ':' . $user], $directories), 300)) {
+            if ($this->executeShellCommand(array_merge(['chown', '-R', $user . ':' . $user], $directories), 300)) {
                 return true;
             }
             $this->warn("Could not assign ownership to {$user}; trying group-writable permissions.");
             break;
         }
 
-        return $this->runCommand(array_merge(['chmod', '-R', 'ug+rwX'], $directories), 300);
+        return $this->executeShellCommand(array_merge(['chmod', '-R', 'ug+rwX'], $directories), 300);
     }
 
     private function writeInstallMetadata(string $repository): void
