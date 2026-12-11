@@ -1,83 +1,434 @@
-# Petal for Pterodactyl
+# Petal for Pterodactyl Panel
 
-Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. The release includes the Petal admin editor, six theme presets, dashboard organization tools, server views, account appearance preferences, and console and file-management improvements.
+Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. It packages a Petal-branded client experience, an admin theme studio, appearance presets, panel integrations, and operational Artisan commands as a versioned panel overlay.
 
-## What is included
+> **Important:** this repository is not a complete Pterodactyl installation. It does not contain a root `artisan`, Composer project, or frontend package manifest. Install and run the overlay from a compatible Pterodactyl Panel checkout.
 
-- **Six visual presets:** Sakura Bloom, Midnight Orchid, Matcha Moss, Frost Lotus, Solar Flare, and Cyber Petal.
-- **Theme Studio:** preview presets, customize four color tokens, corner radius, glass blur, navigation layout, login layout, and panel title.
-- **Existing Petal editor:** branding, announcements, styling, navigation links, layouts, dashboard widgets, component choices, colors, SEO, social links, mail, and advanced settings.
-- **Client dashboard:** selectable server card styles, persisted ordering, folders, filtering, bulk selection, and server actions.
-- **Client tools:** command palette with Ctrl+K/Cmd+K, activity history, compact and privacy modes, panel sounds, reduced animation setting, and light/dark appearance controls.
-- **Server tools:** console and resource graphs, power controls, SFTP details, file operations, databases, backups, schedules, startup variables, and subuser management.
-- **Operations:** local installation, safe update snapshots, diagnostics, theme switching, JSON export/import, and reset with a snapshot.
+## Contents
 
-## Development
+- [Highlights](#highlights)
+- [Release layout](#release-layout)
+- [Requirements](#requirements)
+- [Install Petal](#install-petal)
+- [Update Petal](#update-petal)
+- [Interactive manager](#interactive-manager)
+- [Artisan command reference](#artisan-command-reference)
+- [Theme presets](#theme-presets)
+- [Configuration and persistence](#configuration-and-persistence)
+- [Client and admin experience](#client-and-admin-experience)
+- [Backups, rollback, and uninstall](#backups-rollback-and-uninstall)
+- [Developer guide](#developer-guide)
+- [Troubleshooting](#troubleshooting)
+- [Security and operations](#security-and-operations)
 
-Petal is maintained as a panel overlay, so this repository does not include a standalone Artisan app or frontend package manifest. See [CONTRIBUTING.md](CONTRIBUTING.md) for the repository map, local checks, panel integration commands, and contribution checklist.
+## Highlights
 
-## Install
+| Area | Petal capabilities |
+| --- | --- |
+| Branding | Petal lotus logo, theme colors, panel title, favicon, metadata and footer configuration |
+| Appearance | Six presets, color-token overrides, client appearance preferences, login layouts, radius and glass settings |
+| Admin | Theme Studio and Petal configuration sections for styling, colors, navigation, announcements, widgets, social links, mail and advanced options |
+| Dashboard | Server organization, card/table presentation, filtering, favorites/folders, ordering and quick actions |
+| Server pages | Console enhancements, resource views, file tools, databases, backups, schedules, startup variables and subuser tools |
+| Operations | Interactive manager, install/update/repair/diagnostics, preset switching, settings export/import and reset |
+| Compatibility | Petal frontend resources do not require Blueprint imports or Blueprint's dashboard Blade view |
 
-For the interactive Arix-style manager on a server with Git and PHP installed, run:
+The exact set of controls displayed depends on the target panel version, permissions, installed dependencies and enabled Petal settings.
+
+## Release layout
+
+The repository is deliberately an overlay rather than a fork of the complete panel:
+
+```text
+.
+├── app/Console/Commands/   # Petal operations commands
+├── config/petalTheme.php   # Canonical theme defaults
+├── petal.sh                # Remote bootstrapper and manager launcher
+├── install.sh              # Compatibility bootstrapper
+├── scripts/dev-check.sh    # Repository checks for contributors
+└── petal/v1.0.0/           # Versioned panel release overlay
+    ├── app/
+    ├── config/
+    ├── database/
+    ├── resources/
+    └── routes/
+```
+
+During installation, the versioned release directories are overlaid into the panel root. Panel-specific files outside Petal's managed paths remain in place. The bootstrap process does not replace `.env` or the panel's `storage/` data.
+
+## Requirements
+
+### Panel host
+
+- A compatible Pterodactyl Panel checkout with a working `artisan` command.
+- PHP 8.2 or newer for the Petal command suite.
+- A database connection configured by the panel.
+- Git and PHP CLI for the bootstrap scripts.
+- Node.js and Yarn for frontend dependency installation and production builds.
+- Write access to the panel paths being updated. The manager also attempts to set ownership for a detected web-server user (`www-data`, `nginx`, `apache`, or `http`).
+
+The panel's own documented PHP, Node.js, Yarn and database requirements continue to apply. Use the versions supported by your installed panel release.
+
+### Repository checkout
+
+The source checkout itself intentionally has no panel `artisan` executable, Composer manifest, `package.json`, or `node_modules`. For linting and repository-level checks, use [the developer checks](#developer-guide). For a real Artisan listing or frontend build, work inside a compatible panel checkout with the Petal overlay applied.
+
+## Install Petal
+
+### Interactive install
+
+On the panel host, use the remote bootstrapper:
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/Axolqt/petal/main/petal.sh)
 ```
 
-The manager checks `/var/www/pterodactyl` first, or prompts for the panel path. Specify another checkout with `--path=/path/to/pterodactyl`. It shows the local and GitHub commit versions and opens the interactive menu. Use `--install`, `--update`, `--uninstall`, `--repair`, or `--doctor` to select a non-interactive action; `--force` skips confirmation and `--branch=BRANCH` selects an update branch. The compatibility bootstrapper `install.sh` starts the same manager in install mode.
+The script:
 
-Before installing, Petal stores a timestamped backup of every panel file it may replace, plus the frontend manifests and compiled assets, under `storage/app/petal/backups/`. It does not back up or overwrite `.env` or user storage data. The installer installs missing frontend packages, applies migrations, builds production assets, refreshes caches, exits maintenance mode, and repairs storage/cache/asset permissions. Run a database backup as well; uninstall deliberately leaves database tables and server data untouched.
+1. Checks `/var/www/pterodactyl` by default, or accepts an explicit panel path.
+2. Clones the selected Petal branch into a temporary directory.
+3. Shows the installed Petal commit (when recorded) and the fetched GitHub commit.
+4. Saves a timestamped stock-file snapshot before replacing files on a new installation.
+5. Stages the Petal manager and release overlay, then opens `php artisan petal`.
 
-After installation, sign in as a panel administrator, open `/admin/petal/theme`, choose a preset, and save. Existing editor sections are available in the Petal navigation. Client appearance controls are under Account settings.
-
-## Upgrade and backup
+When the panel is installed elsewhere, pass its root explicitly:
 
 ```bash
-php artisan petal:export storage/app/petal-backup.json
+bash <(curl -fsSL https://raw.githubusercontent.com/Axolqt/petal/main/petal.sh) \
+  --path=/srv/pterodactyl
+```
+
+The menu's **Install Petal Theme** action checks PHP, Node/Yarn, writable storage/cache paths, database connectivity and the release source. It backs up managed panel files, installs missing Petal frontend dependencies, runs migrations, builds production assets, refreshes caches, brings the panel out of maintenance mode and repairs permissions.
+
+### Non-interactive install
+
+Select an action without opening the menu:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/Axolqt/petal/main/petal.sh) \
+  --path=/var/www/pterodactyl --install --force
+```
+
+The compatibility `install.sh` starts the same manager in install mode:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/Axolqt/petal/main/install.sh) \
+  --path=/var/www/pterodactyl --force
+```
+
+Alternatively, after the release has been staged in a panel checkout:
+
+```bash
+cd /var/www/pterodactyl
+php artisan petal:install --dry-run
+php artisan petal:install
+```
+
+`--dry-run` prints prerequisite checks and the planned work without installing files or changing settings. `--skip-build` skips frontend dependency installation/build when assets are handled by your deployment pipeline. `--force` skips the confirmation prompt.
+
+### After installation
+
+1. Sign in as a panel administrator.
+2. Open `/admin/petal/theme`.
+3. Select a preset and save the desired branding and appearance settings.
+4. Review the rest of the Petal admin sections and client appearance settings.
+5. Check the browser console and panel logs for errors after the first page load.
+
+## Update Petal
+
+From the interactive menu choose **Update Petal Theme**, or run:
+
+```bash
+cd /var/www/pterodactyl
 php artisan petal:update
 ```
 
-`petal:update` fetches the selected branch from GitHub (default `main`), backs up Petal settings and every file it will replace under `storage/app/petal/backups/`, installs dependencies, migrates, rebuilds assets, refreshes caches, restarts queue workers, exits maintenance mode, and repairs permissions. On migration or build failure it restores the prior files and saved Petal settings. Use `--branch=BRANCH` to select another branch. Review and retain backups outside the panel host according to your backup policy.
+The update command accepts:
 
-### Interactive manager
+```bash
+php artisan petal:update --branch=main --force
+```
 
-Run `php artisan petal` in a terminal to open the color-coded menu. It offers install, update, uninstall/restore, repair, diagnostics, and preset switching. For scripted use, the equivalent actions are `php artisan petal --install`, `--update`, `--uninstall`, `--repair`, and `--doctor`. Uninstall restores the recorded stock backup; if no backup exists, it only downloads an official Pterodactyl archive when the exact panel version can be detected. It never guesses a release and never changes the database.
+It snapshots saved Petal settings, backs up files it will replace, fetches the requested branch from `https://github.com/Axolqt/petal.git`, syncs the release and command files, reconciles Petal's declared frontend packages, runs migrations, builds assets, clears and warms caches, restarts queue workers, exits maintenance mode and repairs permissions.
+
+If dependency installation, migrations or the production build fails, the updater reports the error and restores the pre-update files and saved Petal settings where possible. Update backup material is written under `storage/app/petal/backups/`. Keep an independent database and filesystem backup as well; the Petal snapshot is not a substitute for panel-level backups.
+
+## Interactive manager
+
+Run the command from a terminal in the panel root:
+
+```bash
+php artisan petal
+```
+
+The menu provides:
+
+| Menu option | What it does |
+| --- | --- |
+| **Install Petal Theme** | Runs pre-flight checks, snapshots stock files, stages Petal, migrates, builds assets and repairs permissions |
+| **Update Petal Theme** | Fetches a Petal branch and runs the backup/update/rebuild flow |
+| **Uninstall & Restore Stock Pterodactyl** | Restores a recorded stock snapshot, or attempts an exact-version official panel release restore |
+| **Repair / Rebuild Assets & Permissions** | Re-stages local Petal files when available, reconciles dependencies, rebuilds and checks health |
+| **Theme Preset & Diagnostics** | Runs health diagnostics and offers preset switching |
+| **Exit** | Closes the manager without changes |
+
+For automation, the same manager actions are available as flags:
+
+```bash
+php artisan petal --install --force
+php artisan petal --update --branch=main --force
+php artisan petal --repair --force
+php artisan petal --doctor
+php artisan petal --preset=midnight-orchid
+```
+
+Uninstall requires confirmation unless `--force` is provided. Review [Backups, rollback, and uninstall](#backups-rollback-and-uninstall) before using it.
 
 ## Artisan command reference
 
-| Command | Behavior |
+| Command | Purpose and options |
 | --- | --- |
-| `petal:install` | Validate prerequisites, install missing frontend packages, migrate, build assets, refresh caches, exit maintenance mode, and repair permissions. Supports `--dry-run`, `--skip-build`, and `--force`. |
-| `petal:update` | Fetch a selected Git branch, snapshot and update Petal files/settings, install dependencies, migrate, rebuild assets, refresh caches, restart queues, and roll back changed files/settings after a failure. Supports `--branch` and `--force`. |
-| `petal` | Open the interactive Petal manager, or select an action with `--install`, `--update`, `--uninstall`, `--repair`, or `--doctor`. Supports `--force`, `--branch`, and `--preset`. |
-| `petal:theme --preset=sakura-bloom` | Persist and activate one of the six presets. Omitting `--preset` prompts interactively. |
-| `petal:doctor` | Report PHP, runtime tooling, file permissions, database table, asset, and old-brand identifier checks. |
-| `petal:export [path]` | Export Petal configuration and database settings as JSON. Defaults to `petal-export.json`. |
-| `petal:import path.json --force` | Validate an export and transactionally replace saved Petal settings. Without `--force`, asks before replacement. |
-| `petal:reset --force` | Save a pre-reset export, clear database overrides, and restore the Sakura Bloom preset. |
+| `php artisan petal` | Interactive menu; supports `--install`, `--update`, `--uninstall`, `--repair`, `--doctor`, `--preset=ID`, `--branch=BRANCH` and `--force` |
+| `php artisan petal:install` | Installs the staged release, runs migrations, refreshes caches and optionally builds assets; supports `--dry-run`, `--skip-build` and `--force` |
+| `php artisan petal:update` | Backs up and fetches updated files, dependencies, migrations, assets and caches; supports `--branch=BRANCH` and `--force` |
+| `php artisan petal:doctor` | Reports PHP/runtime, Petal package/config, writable paths, database table, asset, preset and legacy-identifier checks |
+| `php artisan petal:theme --preset=sakura-bloom` | Activates one of the configured presets and refreshes theme configuration |
+| `php artisan petal:export [path]` | Writes Petal configuration and saved settings as JSON; default path is `petal-export.json` |
+| `php artisan petal:import path.json` | Validates and transactionally imports a Petal settings export; supports `--force` |
+| `php artisan petal:reset` | Exports a pre-reset snapshot and clears Petal overrides; supports `--force` |
 
-Use `php artisan list petal` to see commands registered by the target panel version. Do not run these commands against a production panel before reviewing the backup and the command plan.
+To see which commands Laravel has registered in the installed panel:
 
-## Configuration
+```bash
+php artisan list petal
+```
 
-`config/petalTheme.php` is the canonical theme configuration. The installed release includes the same file under `petal/v1.0.0/config/` so it can be copied into a panel installation.
+## Theme presets
 
-- `brand`: panel label, dark/light logo, favicon, and copyright.
-- `preset`: default preset ID; `PETAL_PRESET` can override it.
-- `presets`: six named `primary`, `surface`, `glass`, and `accent` color tokens.
-- `colors`: optional environment color overrides (`PETAL_PRIMARY`, `PETAL_SURFACE`, `PETAL_GLASS`, `PETAL_ACCENT`).
-- `appearance`: corner radius, glass blur, background image/video, custom styling slots, and default login layout.
-- `layout`: sidebar style, navigation link list, and footer columns.
-- `announcements`: enabled state, banner type/content, dismiss behavior, and schedule fields.
-- `maintenance`: message, schedule, and bypass permissions.
-- `widgets`: Discord server, node status, billing CTA, and knowledgebase link configuration.
+Petal ships six color-token presets. Each has `primary`, `surface`, `glass` and `accent` values:
 
-The admin Theme Studio stores live theme choices in the `petal_settings` table. The user-editable settings are validated by `PetalSettingsRequest`; custom CSS and JavaScript should only be supplied by trusted administrators and must follow your panel's content security policy.
+| Preset | Primary | Surface | Glass | Accent |
+| --- | --- | --- | --- | --- |
+| Sakura Bloom | `#F06A8A` | `#17131A` | `#241B24` | `#FFB3C6` |
+| Midnight Orchid | `#A855F7` | `#0D0C16` | `#17132B` | `#C4B5FD` |
+| Matcha Moss | `#34D399` | `#101917` | `#172420` | `#A7F3D0` |
+| Frost Lotus | `#6366F1` | `#EEF2FF` | `#FFFFFF` | `#38BDF8` |
+| Solar Flare | `#F59E0B` | `#17130F` | `#261E16` | `#FB923C` |
+| Cyber Petal | `#22D3EE` | `#08111F` | `#0B1C30` | `#E879F9` |
+
+Switch presets in the admin Theme Studio, the interactive manager, or directly with Artisan:
+
+```bash
+php artisan petal:theme --preset=cyber-petal
+```
+
+The default preset is `sakura-bloom`. `PETAL_PRESET` can set an environment default; an active saved theme setting takes precedence in the theme runtime.
+
+## Configuration and persistence
+
+`config/petalTheme.php` is the canonical default configuration. The matching copy in `petal/v1.0.0/config/petalTheme.php` is shipped with the versioned overlay. Keep them synchronized when changing defaults.
+
+| Configuration key | Purpose |
+| --- | --- |
+| `brand` | Brand name, logo paths, favicon and copyright label |
+| `license` | Optional `PETAL_LICENSE_KEY` value |
+| `preset` / `presets` | Default preset ID and six built-in token palettes |
+| `colors` | Optional environment token overrides: `PETAL_PRIMARY`, `PETAL_SURFACE`, `PETAL_GLASS`, `PETAL_ACCENT` |
+| `appearance` | Default border radius, glass blur, background media slots, custom CSS/JS slots and login layout |
+| `layout` | Default sidebar style, custom navigation links and footer columns |
+| `announcements` | Default announcement enabled state, type, message, dismiss behavior and schedule |
+| `maintenance` | Default maintenance message, schedule and bypass roles |
+| `widgets` | Discord guild ID, node status strip, billing CTA and knowledgebase links |
+
+### Example environment defaults
+
+Set environment values in the panel's `.env`, not in this overlay repository:
+
+```dotenv
+PETAL_PRESET=sakura-bloom
+PETAL_PRIMARY=#F06A8A
+PETAL_SURFACE=#17131A
+PETAL_GLASS=#241B24
+PETAL_ACCENT=#FFB3C6
+```
+
+After changing environment configuration, refresh the panel's cached configuration:
+
+```bash
+php artisan config:clear
+php artisan view:clear
+```
+
+The admin Theme Studio persists its saved choices in the `petal_settings` table. Installing the release runs its migrations. Client-side appearance preferences are stored separately by the frontend and do not replace the administrator's global defaults.
+
+Exports contain the current Petal config and saved settings. Treat export files as configuration backups: review them before importing into another panel, and do not publish private URLs, custom scripts, or sensitive values.
+
+## Client and admin experience
+
+### Client-facing areas
+
+- Dashboard server presentation, organization and search tools.
+- User appearance options, including Petal presets and terminal display preferences.
+- Server navigation, console views and resource charts.
+- File, database, backup, schedule, startup-variable and subuser workflows.
+- Account and activity-related views included in the release.
+
+### Administrator areas
+
+- Petal Theme Studio at `/admin/petal/theme`.
+- Preset, color and general theme settings.
+- Navigation/layout links, announcement, dashboard and component settings.
+- Mail, social, metadata and advanced configuration areas.
+
+Available routes and controls can vary by target Pterodactyl version and administrator permissions. Use `php artisan route:list --path=admin/petal` in the panel to inspect registered admin endpoints.
+
+## Backups, rollback, and uninstall
+
+### Backup locations
+
+Petal writes operational snapshots below:
+
+```text
+storage/app/petal/
+├── backups/                 # Update snapshots, settings exports, and stock backups
+├── install-backups/         # Files overwritten by direct petal:install
+├── install.json             # Installed Petal commit metadata
+└── stock-backup-current     # Relative path to the recorded stock snapshot
+```
+
+Stock snapshots contain the managed panel files that would be replaced, applicable frontend manifests, and compiled assets. `.env` and `storage/` contents are excluded. Existing files are restored from the stock snapshot during uninstall; files that did not exist before the installation are removed.
+
+### Uninstall
+
+Start with the manager menu or run:
+
+```bash
+php artisan petal --uninstall
+```
+
+The manager restores a recorded snapshot when available. If no snapshot exists, it will only try the official Pterodactyl release archive when it can determine an exact panel version. It refuses to guess a version. Review the target and keep a separate panel backup before confirming.
+
+Uninstall removes Petal's files and refreshes/rebuilds panel assets. It intentionally does **not** drop Petal database tables, delete servers, remove users, or alter server data. Database cleanup can be done separately after confirming no panel components depend on Petal settings.
+
+### Failure recovery
+
+- `petal:update` keeps pre-update file and settings snapshots and attempts restoration when migrations or asset compilation fail.
+- `petal:install` records overwritten files before copying and attempts to restore its snapshot on installation failure.
+- The interactive initial install records a stock snapshot to support a later uninstall.
+- Keep independent off-host database and filesystem backups. Automatic rollback is not a substitute for a tested disaster-recovery plan.
+
+## Developer guide
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the architecture map, contribution workflow, panel integration checks and pull request checklist.
+
+Run the repository-level validation script:
+
+```bash
+bash scripts/dev-check.sh
+```
+
+It checks PHP syntax, bootstrap shell syntax, Laravel command helper-name collisions, Blueprint-independent resource references and diff whitespace. Run it before submitting changes.
+
+### Panel integration checks
+
+Because this repository has no full panel runtime or frontend dependency manifest, run integration checks from a compatible, disposable panel checkout after applying the overlay:
+
+```bash
+php artisan list
+php artisan list petal
+php artisan route:list --path=admin/petal
+php artisan petal:doctor
+yarn build:production
+```
+
+Use the panel's lockfile and official Node/Yarn instructions. Do not add a competing root `package.json` or Composer setup here.
+
+### Useful source map
+
+| Change area | Main paths |
+| --- | --- |
+| Operator commands | `app/Console/Commands/Petal*.php` |
+| Default theme schema | `config/petalTheme.php`, `petal/v1.0.0/config/petalTheme.php` |
+| Admin routes and controllers | `petal/v1.0.0/routes/admin.php`, `petal/v1.0.0/app/Http/Controllers/Admin/Petal/` |
+| Client API routes/controllers | `petal/v1.0.0/routes/api-client.php`, `petal/v1.0.0/app/Http/Controllers/Api/Client/` |
+| React client/admin UI | `petal/v1.0.0/resources/scripts/` |
+| Blade templates | `petal/v1.0.0/resources/views/` |
+| Database changes | `petal/v1.0.0/database/migrations/` |
+| Bootstrap scripts | `petal.sh`, `install.sh` |
+| Contributor validation | `scripts/dev-check.sh` |
+
+### Contribution expectations
+
+- Follow nearby PHP, Laravel, TypeScript and React patterns.
+- Keep request validation, controller behavior, routes, and frontend API calls consistent.
+- Keep root command files and the versioned overlay aligned where appropriate.
+- Preserve stock panel behavior and avoid overwriting `.env`, storage, and user data.
+- Keep Blueprint optional; do not introduce required `@blueprint/*` imports or Blade includes.
+- Add focused tests or reproducible integration instructions for behavior changes.
+- Document new flags, configuration keys, routes or operational requirements.
 
 ## Troubleshooting
 
-- Run `php artisan petal:doctor` to see failed prerequisite checks.
-- Run `php artisan optimize:clear` after changing configuration manually.
-- If asset compilation fails, inspect the panel's Yarn/Node versions and run its documented production build command directly.
-- If the admin editor returns an error, confirm `petal/v1.0.0/database/migrations/2026_12_11_000001_create_petal_settings_table.php` ran and the panel database is reachable.
-- Keep a verified database and filesystem backup before updating or resetting Petal.
+### `artisan` is missing
+
+The Petal source checkout is not a panel root. Run Artisan from the installed Pterodactyl directory, such as `/var/www/pterodactyl`:
+
+```bash
+cd /var/www/pterodactyl
+php artisan list petal
+```
+
+### A command is not registered
+
+Confirm the Petal release was staged into the correct panel and that its command files are under `app/Console/Commands/`. Then run:
+
+```bash
+php artisan optimize:clear
+composer dump-autoload
+php artisan list petal
+```
+
+Check PHP syntax with `php -l` on the affected command. If the panel still fails during boot, inspect `storage/logs/laravel.log`.
+
+### Frontend build fails
+
+1. Confirm Node.js and Yarn meet the target panel's requirements.
+2. Check that the panel-root `package.json` and lockfile are valid and writable.
+3. Run the dependency installation and build from the panel root.
+4. Review the first TypeScript/Webpack error; later errors may be cascading.
+5. Use the panel's supported dependency versions. Petal installs its missing declared packages but does not replace the panel's build configuration.
+
+### Theme settings do not appear
+
+- Run `php artisan migrate --force` and verify `petal_settings` exists.
+- Run `php artisan config:clear`, `php artisan view:clear`, and `php artisan optimize`.
+- Confirm the logged-in user has the required administrator permissions for Theme Studio.
+- Inspect the browser network response for `/admin/petal/api/theme` and the panel log for API or database errors.
+
+### Permission problems
+
+Use the manager's **Repair / Rebuild Assets & Permissions** action or inspect ownership and writable status for `storage/`, `bootstrap/cache/`, and `public/assets/`. Avoid applying broad permissions such as `chmod -R 777`.
+
+### Blueprint compatibility
+
+Petal routers do not import `@blueprint/*`. The wrapper uses Blade's optional include so a missing Blueprint dashboard view does not block stock-panel installs. If a separate custom extension still fails, inspect that extension's webpack aliases and view providers; Petal does not install or manage Blueprint itself.
+
+### Maintenance mode remains enabled
+
+From the panel root, run:
+
+```bash
+php artisan up
+```
+
+If installation failed, inspect the command output before retrying and restore from the latest verified backup if required.
+
+## Security and operations
+
+- Review remote scripts and repository changes before running them with elevated privileges.
+- Do not paste secrets into issue reports, exports, logs or pull requests.
+- Use an administrator account only when editing global Petal settings.
+- Treat custom CSS/JavaScript and remote media URLs as trusted-admin input; apply your panel's content security policy.
+- Take database and filesystem backups before installing, updating, importing settings or uninstalling.
+- Test upgrades and restores on a disposable panel clone before production.
+- Keep the panel, PHP, Node.js/Yarn and dependency lockfiles updated using their upstream maintenance guidance.
