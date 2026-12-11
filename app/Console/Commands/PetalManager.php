@@ -48,28 +48,29 @@ class PetalManager extends Command
 
         $this->showBanner();
         while (true) {
-            $choice = $this->choice('Select a Petal action:', [
-                '[1] Install Petal Theme',
-                '[2] Update Petal Theme',
-                '[3] Uninstall & Restore Stock Pterodactyl',
-                '[4] Repair / Rebuild Assets & Permissions',
-                '[5] Theme Preset & Diagnostics',
-                '[0] Exit',
-            ], '[0] Exit');
+            $choice = $this->choice('Choose an action:', [
+                '1' => 'Install Petal',
+                '2' => 'Update Petal',
+                '3' => 'Repair / Rebuild',
+                '4' => 'Theme Presets & Doctor',
+                '5' => 'Uninstall',
+                '0' => 'Exit',
+            ], '0');
 
-            $result = match (true) {
-                str_starts_with($choice, '[1]') => $this->runAction('install'),
-                str_starts_with($choice, '[2]') => $this->runAction('update'),
-                str_starts_with($choice, '[3]') => $this->runAction('uninstall'),
-                str_starts_with($choice, '[4]') => $this->runAction('repair'),
-                str_starts_with($choice, '[5]') => $this->themeAndDiagnostics(),
-                default => self::SUCCESS,
+            $result = match ($choice) {
+                'Install Petal' => $this->runAction('install'),
+                'Update Petal' => $this->runAction('update'),
+                'Repair / Rebuild' => $this->runAction('repair'),
+                'Theme Presets & Doctor' => $this->themeAndDiagnostics(),
+                'Uninstall' => $this->runAction('uninstall'),
+                'Exit' => self::SUCCESS,
+                default => self::INVALID,
             };
-            if (str_starts_with($choice, '[0]')) {
+            if ($choice === 'Exit') {
                 return self::SUCCESS;
             }
             if ($result !== self::SUCCESS) {
-                $this->warn('That Petal action did not complete successfully.');
+                $this->warn('Action failed.');
             }
             $this->newLine();
         }
