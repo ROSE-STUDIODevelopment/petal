@@ -8,6 +8,7 @@ import Markdown from 'markdown-to-jsx';
 import FlashMessageRender from '@/components/FlashMessageRender';
 import tw from 'twin.macro';
 import { useTranslation } from 'react-i18next';
+import BrandLogo from '@/components/elements/BrandLogo';
 
 type Props = React.DetailedHTMLProps<React.FormHTMLAttributes<HTMLFormElement>, HTMLFormElement> & {
     title?: string;
@@ -22,8 +23,6 @@ export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => 
     const { logo, logoLight, logoHeight, fullLogo, discord, support } = useStoreState(
         (state: ApplicationStore) => state.settings.data!.petal.general
     );
-
-    console.log(logoHeight);
 
     const { loginLayout, socialPosition, logoPosition } = useStoreState(
         (state: ApplicationStore) => state.settings.data!.petal.layout
@@ -65,12 +64,12 @@ export default forwardRef<HTMLFormElement, Props>(({ title, ...props }, ref) => 
                 >
                     {logoPosition === 'bottom' && (
                         <div className='flex gap-x-2 items-center font-semibold text-lg text-gray-50 pb-5'>
-                            <img
+                            <BrandLogo
                                 src={darkMode ? logoLight : logo}
-                                alt={name + 'logo'}
-                                style={{ height: `${logoHeight}px` }}
+                                name={name}
+                                height={logoHeight}
+                                showName={!fullLogo}
                             />
-                            {!fullLogo && name}
                         </div>
                     )}
                     {title && <h2 css={tw`text-lg text-gray-50 font-medium mb-3`}>{title}</h2>}

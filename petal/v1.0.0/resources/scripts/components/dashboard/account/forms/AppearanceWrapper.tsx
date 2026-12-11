@@ -144,7 +144,8 @@ const AppearanceWrapper = () => {
                             <option value='panel'>Panel default</option>
                             {Object.keys(petalTheme.presets).map((preset) => (
                                 <option key={preset} value={preset}>
-                                    {preset.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                                    {petalTheme.presets[preset].name ||
+                                        preset.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
                                 </option>
                             ))}
                         </Select>

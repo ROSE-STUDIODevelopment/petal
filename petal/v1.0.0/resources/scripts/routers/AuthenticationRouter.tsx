@@ -12,6 +12,7 @@ import { FaDiscord } from 'react-icons/fa';
 import { NotFound } from '@/components/elements/ScreenBlock';
 import { useHistory, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import BrandLogo from '@/components/elements/BrandLogo';
 
 const Switches = () => {
     const { path } = useRouteMatch();
@@ -72,8 +73,7 @@ const TopBar = () => {
         <div className={'flex items-center justify-between p-5'}>
             {logoPosition === 'top' && (
                 <div className='flex gap-x-2 items-center font-semibold text-lg text-gray-50 pb-5'>
-                    <img src={darkMode ? logoLight : logo} alt={name + 'logo'} style={{ height: `${logoHeight}px` }} />
-                    {!fullLogo && name}
+                    <BrandLogo src={darkMode ? logoLight : logo} name={name} height={logoHeight} showName={!fullLogo} />
                 </div>
             )}
             {socialPosition === 'top' && (

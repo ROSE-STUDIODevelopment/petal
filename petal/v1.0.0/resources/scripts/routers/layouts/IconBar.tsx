@@ -82,7 +82,8 @@ const SideBarIcon = ({ children }: Props) => {
                     <a href={'/'} className='logo'>
                         <img
                             src={darkMode ? logoLight : logo}
-                            alt={name + 'logo'}
+                            alt=''
+                            aria-hidden='true'
                             css={`
                                 height: ${logoHeight}px;
                             `}

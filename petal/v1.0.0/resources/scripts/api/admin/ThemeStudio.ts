@@ -1,7 +1,16 @@
 import http from '@/api/http';
 
+export interface ThemePreset {
+    name?: string;
+    primary: string;
+    surface: string;
+    glass: string;
+    accent: string;
+}
+
 export interface ThemeStudioSettings {
-    presets: Record<string, { primary: string; surface: string; glass: string; accent: string }>;
+    presets: Record<string, ThemePreset>;
+    custom_presets: Record<string, ThemePreset>;
     site_name: string;
     preset: string;
     primary: string;
@@ -10,6 +19,8 @@ export interface ThemeStudioSettings {
     accent: string;
     border_radius: number;
     glass_blur: number;
+    font_family: 'system' | 'serif' | 'monospace';
+    ambient_effect: 'none' | 'aurora' | 'petals';
     sidebar_style: 'fixed' | 'collapsible-mini' | 'floating-dock' | 'top-navbar';
     login_layout: 'split-showcase' | 'frosted-glass' | 'minimal-floating';
 }

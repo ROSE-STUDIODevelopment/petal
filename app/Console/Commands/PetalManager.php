@@ -240,6 +240,14 @@ class PetalManager extends Command
             return $status;
         }
         $presets = array_keys(config('petalTheme.presets', []));
+        if (Schema::hasTable('petal_settings')) {
+            $saved = DB::table('petal_settings')->where('key', 'theme')->value('value');
+            $saved = is_string($saved) ? json_decode($saved, true) : [];
+            $customPresets = is_array($saved) && is_array($saved['custom_presets'] ?? null)
+                ? array_keys($saved['custom_presets'])
+                : [];
+            $presets = array_values(array_unique(array_merge($presets, $customPresets)));
+        }
         if ($presets === []) {
             $this->error('No Petal presets are configured.');
             return self::FAILURE;

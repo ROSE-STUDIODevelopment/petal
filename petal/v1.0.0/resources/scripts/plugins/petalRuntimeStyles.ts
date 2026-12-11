@@ -2,6 +2,11 @@ import { store } from '@/state';
 import { SiteSettings } from '@/state/settings';
 
 const STYLE_ELEMENT_ID = 'petal-runtime-styles';
+const FONT_FAMILIES: Record<string, string> = {
+    system: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    serif: 'Georgia, "Times New Roman", serif',
+    monospace: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+};
 
 type PetalSettings = SiteSettings['petal'];
 
@@ -22,6 +27,25 @@ const RULES: Rule[] = [
     {
         enabled: () => true,
         css: (settings?: PetalSettings) => `:root{--radiusInput:${settings?.styling?.radiusInput}px;}`,
+    },
+    {
+        enabled: () => true,
+        css: (settings?: PetalSettings) => {
+            const family = FONT_FAMILIES[settings?.theme?.font_family || 'system'];
+            return family ? `:root{--petal-font-family:${family};}body{font-family:var(--petal-font-family);}` : '';
+        },
+    },
+    {
+        enabled: (settings?: PetalSettings) =>
+            settings?.theme?.ambient_effect === 'aurora' || settings?.theme?.ambient_effect === 'petals',
+        css: (settings?: PetalSettings) => {
+            const effect = settings?.theme?.ambient_effect;
+            const background =
+                effect === 'aurora'
+                    ? 'radial-gradient(ellipse at 18% 24%, color-mix(in srgb, var(--petal-primary) 28%, transparent), transparent 44%), radial-gradient(ellipse at 82% 72%, color-mix(in srgb, var(--petal-accent) 24%, transparent), transparent 42%)'
+                    : 'radial-gradient(ellipse at 18% 24%, color-mix(in srgb, var(--petal-accent) 20%, transparent) 0 2%, transparent 2.5%), radial-gradient(ellipse at 76% 68%, color-mix(in srgb, var(--petal-primary) 18%, transparent) 0 2%, transparent 2.5%)';
+            return `@keyframes petalAmbientDrift{0%,100%{transform:translate3d(-1%,0,0) scale(1)}50%{transform:translate3d(1%,1%,0) scale(1.04)}}body::before{content:"";position:fixed;inset:-8%;z-index:-1;pointer-events:none;background:${background};filter:blur(40px);opacity:.65;animation:petalAmbientDrift 24s ease-in-out infinite;}`;
+        },
     },
     {
         enabled: (settings?: PetalSettings) => Boolean(settings?.styling?.borderInput),
@@ -57,6 +81,7 @@ const apply = (settings?: PetalSettings): void => {
         : settings?.theme;
     if (theme) {
         document.documentElement.dataset.petalPreset = theme.preset;
+        document.documentElement.dataset.petalAmbient = theme.ambient_effect || 'none';
         const toRgb = (hex: string): string | undefined => {
             const match = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex);
             return match ? match.slice(1).map((value) => parseInt(value, 16)).join(', ') : undefined;

@@ -83,6 +83,7 @@ class PetalInstall extends Command
         $steps = [
             'Install local Petal release' => fn (): bool => $this->installLocalRelease(),
             'Run Petal migrations' => fn (): bool => $this->runArtisan(['migrate', '--force']),
+            'Compile translation files' => fn (): bool => $this->runArtisan(['language:compile']),
             'Clear view cache' => fn (): bool => $this->runArtisan(['view:clear']),
             'Clear route cache' => fn (): bool => $this->runArtisan(['route:clear']),
             'Clear config cache' => fn (): bool => $this->runArtisan(['config:clear']),
@@ -206,6 +207,22 @@ class PetalInstall extends Command
                 }
             }
         }
+        foreach (File::directories(resource_path('lang')) as $localeDirectory) {
+            $compiledTranslations = $localeDirectory . DIRECTORY_SEPARATOR . 'dist';
+            if (!File::isDirectory($compiledTranslations)) {
+                continue;
+            }
+            foreach (File::allFiles($compiledTranslations) as $file) {
+                $relative = 'resources/lang/' . basename($localeDirectory) . '/dist/' . $file->getRelativePathname();
+                $manifest[$relative] = true;
+                $backupPath = $backup . DIRECTORY_SEPARATOR . $relative;
+                File::ensureDirectoryExists(dirname($backupPath));
+                if (!File::copy($file->getPathname(), $backupPath)) {
+                    $this->error("Could not back up {$relative}; no Petal files were copied.");
+                    return false;
+                }
+            }
+        }
         if (File::put(
             $backup . DIRECTORY_SEPARATOR . 'manifest.json',
             json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL
@@ -256,6 +273,20 @@ class PetalInstall extends Command
                 $relative = 'public/assets/' . $file->getRelativePathname();
                 if (!array_key_exists($relative, $this->installManifest) && !File::delete($file->getPathname())) {
                     $this->error("Could not remove newly generated asset {$relative}.");
+                    return false;
+                }
+            }
+        }
+        foreach (File::directories(resource_path('lang')) as $localeDirectory) {
+            $compiledTranslations = $localeDirectory . DIRECTORY_SEPARATOR . 'dist';
+            if (!File::isDirectory($compiledTranslations)) {
+                continue;
+            }
+            $prefix = 'resources/lang/' . basename($localeDirectory) . '/dist/';
+            foreach (File::allFiles($compiledTranslations) as $file) {
+                $relative = $prefix . $file->getRelativePathname();
+                if (!array_key_exists($relative, $this->installManifest) && !File::delete($file->getPathname())) {
+                    $this->error("Could not remove newly compiled translation {$relative}.");
                     return false;
                 }
             }

@@ -14,6 +14,7 @@ import { HiOutlineUserCircle, HiOutlineServer, HiOutlineSupport } from 'react-ic
 import { FaDiscord } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import CommandPalette from '@/components/elements/CommandPalette';
+import BrandLogo from '@/components/elements/BrandLogo';
 import NavigationLinks from './NavigationLinks';
 
 interface Props {
@@ -94,14 +95,7 @@ export default ({ children }: Props) => {
                                     to={'/'}
                                     className='flex gap-x-2 items-center font-semibold text-lg text-gray-50 py-2'
                                 >
-                                    <img
-                                        src={darkMode ? logoLight : logo}
-                                        alt={name + 'logo'}
-                                        css={`
-                                            height: ${logoHeight}px;
-                                        `}
-                                    />
-                                    {!fullLogo && name}
+                                    <BrandLogo src={darkMode ? logoLight : logo} name={name} height={logoHeight} showName={!fullLogo} />
                                 </Link>
                             </div>
                         )}
@@ -110,14 +104,7 @@ export default ({ children }: Props) => {
                                 to={'/'}
                                 className='flex gap-x-2 items-center font-semibold text-lg text-gray-50 py-2'
                             >
-                                <img
-                                    src={darkMode ? logoLight : logo}
-                                    alt={name + 'logo'}
-                                    css={`
-                                        height: ${logoHeight}px;
-                                    `}
-                                />
-                                {!fullLogo && name}
+                                <BrandLogo src={darkMode ? logoLight : logo} name={name} height={logoHeight} showName={!fullLogo} />
                             </Link>
                         </div>
                         <div className={'sm:block hidden flex-1'}>
@@ -160,14 +147,7 @@ export default ({ children }: Props) => {
                 <div className={'flex justify-between items-center px-4'}>
                     <div className={'flex gap-x-2 items-center'} onClick={() => setIsOpen((isOpen) => !isOpen)}>
                         <Link to={'/'} className='flex gap-x-2 items-center font-semibold text-lg text-gray-50 py-2'>
-                            <img
-                                src={darkMode ? logoLight : logo}
-                                alt={name + 'logo'}
-                                css={`
-                                    height: ${logoHeight}px;
-                                `}
-                            />
-                            {!fullLogo && name}
+                            <BrandLogo src={darkMode ? logoLight : logo} name={name} height={logoHeight} showName={!fullLogo} />
                         </Link>
                     </div>
                     <button

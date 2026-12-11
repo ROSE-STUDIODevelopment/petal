@@ -222,7 +222,9 @@ Switch presets in the admin Theme Studio, the interactive manager, or directly w
 php artisan petal:theme --preset=cyber-petal
 ```
 
-The default preset is `sakura-bloom`. `PETAL_PRESET` can set an environment default; an active saved theme setting takes precedence in the theme runtime.
+The default preset is `sakura-bloom`. `PETAL_PRESET` can set an environment default; an active saved theme setting takes precedence in the theme runtime. The Theme Studio includes a live, resizable panel preview that reflects unsaved token and layout changes. It also supports custom presets: create or duplicate one from the current colors, rename or delete it, and import/export a JSON file to share it with another Petal panel. Custom presets are stored with the global theme settings in `petal_settings`.
+
+The Theme Studio also previews selectable system, serif, and monospace fonts, ambient aurora or petal effects, radius, blur, colors, navigation, and login layout. Those options apply to the live panel when saved. Locale files are compiled during install and update; the locale endpoint falls back to source language files if a compiled namespace is not present.
 
 ## Configuration and persistence
 
@@ -234,7 +236,7 @@ The default preset is `sakura-bloom`. `PETAL_PRESET` can set an environment defa
 | `license` | Optional `PETAL_LICENSE_KEY` value |
 | `preset` / `presets` | Default preset ID and six built-in token palettes |
 | `colors` | Optional environment token overrides: `PETAL_PRIMARY`, `PETAL_SURFACE`, `PETAL_GLASS`, `PETAL_ACCENT` |
-| `appearance` | Default border radius, glass blur, background media slots, custom CSS/JS slots and login layout |
+| `appearance` | Default border radius, glass blur, font family, ambient effect, background media slots, custom CSS/JS slots and login layout |
 | `layout` | Default sidebar style, custom navigation links and footer columns |
 | `announcements` | Default announcement enabled state, type, message, dismiss behavior and schedule |
 | `maintenance` | Default maintenance message, schedule and bypass roles |

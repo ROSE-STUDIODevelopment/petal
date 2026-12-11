@@ -8,13 +8,22 @@ export interface SiteSettings {
         theme?: {
             site_name: string;
             preset: string;
-            presets: Record<string, { primary: string; surface: string; glass: string; accent: string }>;
+            presets: Record<
+                string,
+                { name?: string; primary: string; surface: string; glass: string; accent: string }
+            >;
+            custom_presets?: Record<
+                string,
+                { name: string; primary: string; surface: string; glass: string; accent: string }
+            >;
             primary: string;
             surface: string;
             glass: string;
             accent: string;
             border_radius: number;
             glass_blur: number;
+            font_family?: 'system' | 'serif' | 'monospace';
+            ambient_effect?: 'none' | 'aurora' | 'petals';
             sidebar_style: 'fixed' | 'collapsible-mini' | 'floating-dock' | 'top-navbar';
             login_layout: 'split-showcase' | 'frosted-glass' | 'minimal-floating';
         };

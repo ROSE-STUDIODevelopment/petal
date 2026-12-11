@@ -57,6 +57,27 @@ const applySettingsFromHash = (): void => {
 
         const parsedValue = parseValue(rawValue, currentValue);
         store.getActions().settings.updateSetting({ key: settingKey, value: parsedValue });
+
+        if (settingKey === 'petal.theme.site_name' && typeof parsedValue === 'string') {
+            store.getActions().settings.updateSetting({ key: 'name', value: parsedValue });
+        } else if (settingKey === 'petal.theme.sidebar_style' && typeof parsedValue === 'string') {
+            const layouts: Record<string, string> = {
+                fixed: 'default',
+                'collapsible-mini': 'slim',
+                'floating-dock': 'floating',
+                'top-navbar': 'horizontal',
+            };
+            const layout = layouts[parsedValue];
+            if (layout) store.getActions().settings.updateSetting({ key: 'petal.layout.layout', value: layout });
+        } else if (settingKey === 'petal.theme.login_layout' && typeof parsedValue === 'string') {
+            const layouts: Record<string, string> = {
+                'split-showcase': 'split',
+                'frosted-glass': 'default',
+                'minimal-floating': 'flat',
+            };
+            const layout = layouts[parsedValue];
+            if (layout) store.getActions().settings.updateSetting({ key: 'petal.layout.loginLayout', value: layout });
+        }
     });
 };
 

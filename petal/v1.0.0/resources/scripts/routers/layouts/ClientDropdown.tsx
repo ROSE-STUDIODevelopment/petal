@@ -14,7 +14,6 @@ import {
     LogoutIcon,
     DotsVerticalIcon,
 } from '@heroicons/react/outline';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 interface Dropdown {
@@ -38,21 +37,14 @@ const ClientDropdown = ({ sideBar }: Dropdown) => {
     };
 
     return (
-        <div className='flex w-full justify-between items-center'>
-            {sideBar && (
-                <Link to='/account' className='flex items-center gap-x-2'>
-                    <UserAvatar />
-                    <div>
-                        <p>{t('account')}</p>
-                    </div>
-                </Link>
-            )}
+        <div className={`flex w-full items-center ${sideBar ? 'justify-end' : 'justify-between'}`}>
             <DropdownMenu
                 ref={onClickRef}
                 sideBar={sideBar ? true : false}
                 renderToggle={(onClick) =>
                     sideBar ? (
-                        <div onClick={onClick} className='cursor-pointer text-gray-50 p-2'>
+                        <div onClick={onClick} className='flex cursor-pointer items-center gap-x-2 text-gray-50 p-2'>
+                            <UserAvatar />
                             <DotsVerticalIcon className='w-5' />
                         </div>
                     ) : (

@@ -10,6 +10,7 @@ import tw from 'twin.macro';
 import { useTranslation } from 'react-i18next';
 import ClientDropdown from '@/routers/layouts/ClientDropdown';
 import NavigationLinks from './NavigationLinks';
+import BrandLogo from '@/components/elements/BrandLogo';
 
 interface Props {
     children?: React.ReactNode;
@@ -40,12 +41,12 @@ const SideBar = ({ children, type }: Props) => {
         >
             <div className={'pt-3'}>
                 <Link to={'/'} className='flex gap-x-2 items-center font-semibold text-lg text-gray-50 px-5 pt-2 pb-5'>
-                    <img
+                    <BrandLogo
                         src={theme === 'light' ? logoLight : logo}
-                        alt={name + ' logo'}
-                        style={{ height: `${logoHeight}px` }}
+                        name={name}
+                        height={logoHeight}
+                        showName={!fullLogo}
                     />
-                    {!fullLogo && name}
                 </Link>
                 {!type && (
                     <NavigationLinks className={`mb-4 ${hoverEffect.replace(' ', '_')}`}>

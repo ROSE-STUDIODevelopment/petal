@@ -29,6 +29,8 @@ return [
     'appearance' => [
         'border_radius' => 12,
         'glass_blur' => 18,
+        'font_family' => 'system',
+        'ambient_effect' => 'none',
         'background_image' => null,
         'background_video' => null,
         'custom_css' => '',

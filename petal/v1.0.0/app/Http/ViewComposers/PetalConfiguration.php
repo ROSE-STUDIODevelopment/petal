@@ -170,9 +170,11 @@ class PetalConfiguration
             $themeSettings = is_array($decodedTheme) ? $decodedTheme : [];
         }
         $presets = config('petalTheme.presets', []);
+        $customPresets = is_array($themeSettings['custom_presets'] ?? null) ? $themeSettings['custom_presets'] : [];
+        $presets = array_merge($presets, $customPresets);
         $preset = $themeSettings['preset'] ?? config('petalTheme.preset', 'sakura-bloom');
         if (!isset($presets[$preset])) {
-            $preset = 'sakura-bloom';
+            $preset = array_key_exists('sakura-bloom', $presets) ? 'sakura-bloom' : (string) array_key_first($presets);
         }
         $themeTokens = array_merge(
             $presets[$preset],
@@ -194,7 +196,14 @@ class PetalConfiguration
                 'accent' => $themeTokens['accent'],
                 'border_radius' => 12,
                 'glass_blur' => 18,
-            ], $themeSettings),
+                'font_family' => config('petalTheme.appearance.font_family', 'system'),
+                'ambient_effect' => config('petalTheme.appearance.ambient_effect', 'none'),
+                'sidebar_style' => config('petalTheme.layout.sidebar_style', 'fixed'),
+                'login_layout' => config('petalTheme.appearance.login_layout', 'split-showcase'),
+            ], $themeSettings, [
+                'presets' => $presets,
+                'custom_presets' => $customPresets,
+            ]),
             'general' => [
                 'logo' => (string) $this->settings->get('settings::petal:general:logo', '/petal/Petal.svg'),
                 'logoLight' => (string) $this->settings->get('settings::petal:general:logoLight', '/petal/Petal.svg'),

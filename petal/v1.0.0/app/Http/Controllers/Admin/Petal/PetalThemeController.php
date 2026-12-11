@@ -20,6 +20,13 @@ class PetalThemeController extends Controller
     public function store(PetalSettingsRequest $request): JsonResponse
     {
         $settings = $request->validated();
+        if (!array_key_exists('custom_presets', $settings)) {
+            $current = PetalSetting::query()->where('key', 'theme')->value('value');
+            $current = is_string($current) ? json_decode($current, true) : [];
+            $settings['custom_presets'] = is_array($current) && is_array($current['custom_presets'] ?? null)
+                ? $current['custom_presets']
+                : [];
+        }
 
         DB::transaction(function () use ($settings): void {
             PetalSetting::query()->updateOrCreate(
@@ -40,9 +47,11 @@ class PetalThemeController extends Controller
         $saved = PetalSetting::query()->where('key', 'theme')->value('value');
         $saved = is_string($saved) ? json_decode($saved, true) : [];
         $saved = is_array($saved) ? $saved : [];
+        $customPresets = is_array($saved['custom_presets'] ?? null) ? $saved['custom_presets'] : [];
+        $presets = array_merge($presets, $customPresets);
         $preset = $saved['preset'] ?? config('petalTheme.preset', 'sakura-bloom');
         if (!isset($presets[$preset])) {
-            $preset = 'sakura-bloom';
+            $preset = array_key_exists('sakura-bloom', $presets) ? 'sakura-bloom' : (string) array_key_first($presets);
         }
         $tokens = array_merge(
             $presets[$preset],
@@ -59,8 +68,13 @@ class PetalThemeController extends Controller
             'accent' => $tokens['accent'],
             'border_radius' => 12,
             'glass_blur' => 18,
+            'font_family' => config('petalTheme.appearance.font_family', 'system'),
+            'ambient_effect' => config('petalTheme.appearance.ambient_effect', 'none'),
             'sidebar_style' => 'fixed',
             'login_layout' => 'split-showcase',
-        ], $saved);
+        ], $saved, [
+            'presets' => $presets,
+            'custom_presets' => $customPresets,
+        ]);
     }
 }

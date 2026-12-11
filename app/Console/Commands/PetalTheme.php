@@ -17,14 +17,35 @@ class PetalTheme extends Command
     public function handle(): int
     {
         $presets = array_keys(config('petalTheme.presets', []));
+        if (Schema::hasTable('petal_settings')) {
+            $saved = DB::table('petal_settings')->where('key', 'theme')->value('value');
+            $saved = is_string($saved) ? json_decode($saved, true) : [];
+            $customPresets = is_array($saved) && is_array($saved['custom_presets'] ?? null)
+                ? array_keys($saved['custom_presets'])
+                : [];
+            $presets = array_values(array_unique(array_merge($presets, $customPresets)));
+        }
         $preset = (string) ($this->option('preset') ?: $this->choice('Select a Petal preset', $presets));
         if (!in_array($preset, $presets, true)) {
             $this->error("Unknown preset: {$preset}");
             return self::INVALID;
         }
+        $tokens = config("petalTheme.presets.{$preset}");
+        if (Schema::hasTable('petal_settings')) {
+            $saved = DB::table('petal_settings')->where('key', 'theme')->value('value');
+            $saved = is_string($saved) ? json_decode($saved, true) : [];
+            $customPresets = is_array($saved) && is_array($saved['custom_presets'] ?? null)
+                ? $saved['custom_presets']
+                : [];
+            $custom = $customPresets[$preset] ?? null;
+            if (is_array($custom)) {
+                $tokens = $custom;
+            }
+        }
+        $tokens = array_intersect_key(is_array($tokens) ? $tokens : [], array_flip(['primary', 'surface', 'glass', 'accent']));
         $theme = [
             'preset' => $preset,
-            ...config("petalTheme.presets.{$preset}"),
+            ...$tokens,
         ];
         if (Schema::hasTable('petal_settings')) {
             DB::transaction(function () use ($theme): void {
@@ -62,7 +83,7 @@ class PetalTheme extends Command
         $this->call('view:clear');
         $this->info("Petal preset switched to {$preset}");
         $this->table(['Preset', 'Primary', 'Surface', 'Glass', 'Accent'], [
-            [$preset, ...array_values(config("petalTheme.presets.{$preset}", []))]
+            [$preset, ...array_values($tokens)]
         ]);
         return self::SUCCESS;
     }

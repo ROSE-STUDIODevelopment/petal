@@ -93,6 +93,10 @@ class PetalUpdate extends Command
                 base_path('yarn.lock'),
                 base_path('package-lock.json'),
                 base_path('public/assets'),
+                ...array_map(
+                    static fn (string $directory): string => $directory . DIRECTORY_SEPARATOR . 'dist',
+                    File::directories(base_path('resources/lang'))
+                ),
             ]);
             $this->backupFiles($files, $backupOnly);
             $this->deployFiles($files);
@@ -107,6 +111,9 @@ class PetalUpdate extends Command
 
             if (!$this->runArtisan(['migrate', '--force'])) {
                 throw new \RuntimeException('Database migrations failed.');
+            }
+            if (!$this->runArtisan(['language:compile'])) {
+                throw new \RuntimeException('Translation compilation failed.');
             }
 
             if (File::isFile(base_path('package.json'))) {
@@ -243,6 +250,18 @@ class PetalUpdate extends Command
                 $relative = $this->relativePanelPath($file->getPathname());
                 if (!array_key_exists($relative, $this->fileManifest) && !File::delete($file->getPathname())) {
                     throw new \RuntimeException("Could not remove generated asset {$relative}.");
+                }
+            }
+        }
+        foreach (File::directories(base_path('resources/lang')) as $localeDirectory) {
+            $compiledTranslations = $localeDirectory . DIRECTORY_SEPARATOR . 'dist';
+            if (!File::isDirectory($compiledTranslations)) {
+                continue;
+            }
+            foreach (File::allFiles($compiledTranslations) as $file) {
+                $relative = $this->relativePanelPath($file->getPathname());
+                if (!array_key_exists($relative, $this->fileManifest) && !File::delete($file->getPathname())) {
+                    throw new \RuntimeException("Could not remove newly compiled translation {$relative}.");
                 }
             }
         }

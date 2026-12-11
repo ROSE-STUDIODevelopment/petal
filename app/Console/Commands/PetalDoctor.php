@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pterodactyl\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Process\Process;
@@ -24,6 +25,22 @@ class PetalDoctor extends Command
             $settingsTable = false;
         }
         $preset = config('petalTheme.preset');
+        $knownPresets = array_keys(config('petalTheme.presets', []));
+        if ($settingsTable) {
+            try {
+                $saved = DB::table('petal_settings')->where('key', 'theme')->value('value');
+                $saved = is_string($saved) ? json_decode($saved, true) : [];
+                if (is_array($saved)) {
+                    $preset = $saved['preset'] ?? $preset;
+                    $custom = is_array($saved['custom_presets'] ?? null)
+                        ? array_keys($saved['custom_presets'])
+                        : [];
+                    $knownPresets = array_merge($knownPresets, $custom);
+                }
+            } catch (Throwable) {
+                $knownPresets = array_keys(config('petalTheme.presets', []));
+            }
+        }
         $assetsPath = base_path('public/assets');
 
         $checks = [
@@ -37,7 +54,7 @@ class PetalDoctor extends Command
             'Petal settings table' => $settingsTable,
             'Public Petal asset' => File::isFile(base_path('petal/v1.0.0/public/petal/Petal.svg')),
             'Compiled panel assets' => File::isDirectory($assetsPath) && count(File::files($assetsPath)) > 0,
-            'Active Petal preset' => is_string($preset) && array_key_exists($preset, config('petalTheme.presets', [])),
+            'Active Petal preset' => is_string($preset) && in_array($preset, $knownPresets, true),
             'No legacy identifiers' => !$this->hasLegacyIdentifiers(),
         ];
         $rows = [];
