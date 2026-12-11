@@ -12,6 +12,10 @@ Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. T
 - **Server tools:** console and resource graphs, power controls, SFTP details, file operations, databases, backups, schedules, startup variables, and subuser management.
 - **Operations:** local installation, safe update snapshots, diagnostics, theme switching, JSON export/import, and reset with a snapshot.
 
+## Development
+
+Petal is maintained as a panel overlay, so this repository does not include a standalone Artisan app or frontend package manifest. See [CONTRIBUTING.md](CONTRIBUTING.md) for the repository map, local checks, panel integration commands, and contribution checklist.
+
 ## Install
 
 For the interactive Arix-style manager on a server with Git and PHP installed, run:
