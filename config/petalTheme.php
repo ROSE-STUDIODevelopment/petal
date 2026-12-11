@@ -22,6 +22,12 @@ return [
         'oceanic-jade' => ['primary' => '#2DD4BF', 'surface' => '#0B1719', 'glass' => '#102729', 'accent' => '#86EFAC'],
         'ember-rose' => ['primary' => '#FB7185', 'surface' => '#1B1116', 'glass' => '#2A171F', 'accent' => '#FDBA74'],
         'arctic-blue' => ['primary' => '#60A5FA', 'surface' => '#101722', 'glass' => '#192638', 'accent' => '#A5F3FC'],
+        'twilight-plum' => ['primary' => '#C084FC', 'surface' => '#17121F', 'glass' => '#261B32', 'accent' => '#F0ABFC'],
+        'glacier-mint' => ['primary' => '#5EEAD4', 'surface' => '#111B1B', 'glass' => '#1A2B29', 'accent' => '#BAF7D0'],
+        'desert-dusk' => ['primary' => '#F4A261', 'surface' => '#201711', 'glass' => '#332419', 'accent' => '#E9C46A'],
+        'rose-quartz' => ['primary' => '#E879A9', 'surface' => '#1E141B', 'glass' => '#30202B', 'accent' => '#FBCFE8'],
+        'forest-fern' => ['primary' => '#84CC16', 'surface' => '#141A12', 'glass' => '#222D1C', 'accent' => '#D9F99D'],
+        'lunar-silver' => ['primary' => '#CBD5E1', 'surface' => '#151A22', 'glass' => '#232B36', 'accent' => '#93C5FD'],
     ],
     'colors' => [
         'primary' => env('PETAL_PRIMARY', null),
@@ -32,12 +38,9 @@ return [
     'appearance' => [
         'border_radius' => 12,
         'glass_blur' => 18,
+        'background_image' => null,
         'font_family' => 'system',
         'ambient_effect' => 'none',
-        'background_image' => null,
-        'background_video' => null,
-        'custom_css' => '',
-        'custom_js' => '',
         'login_layout' => 'split-showcase',
     ],
     'layout' => [

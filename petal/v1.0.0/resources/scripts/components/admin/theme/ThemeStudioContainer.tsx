@@ -23,6 +23,15 @@ const PRESET_LABELS: Record<string, string> = {
     'frost-lotus': 'Frost Lotus',
     'solar-flare': 'Solar Flare',
     'cyber-petal': 'Cyber Petal',
+    'oceanic-jade': 'Oceanic Jade',
+    'ember-rose': 'Ember Rose',
+    'arctic-blue': 'Arctic Blue',
+    'twilight-plum': 'Twilight Plum',
+    'glacier-mint': 'Glacier Mint',
+    'desert-dusk': 'Desert Dusk',
+    'rose-quartz': 'Rose Quartz',
+    'forest-fern': 'Forest Fern',
+    'lunar-silver': 'Lunar Silver',
 };
 
 const SELECT_CLASS =
@@ -428,6 +437,38 @@ export default () => {
                                         <option value='frosted-glass'>Frosted glass</option>
                                         <option value='minimal-floating'>Minimal floating card</option>
                                     </select>
+                                </BorderedBox>
+
+                                <BorderedBox
+                                    title='Background image'
+                                    description='Use a public HTTPS image as a subtle page backdrop. It is validated before saving.'
+                                >
+                                    <label className='block text-sm font-medium text-gray-100' htmlFor='background_image'>
+                                        Image URL
+                                    </label>
+                                    <input
+                                        id='background_image'
+                                        name='background_image'
+                                        type='url'
+                                        autoComplete='url'
+                                        value={values.background_image || ''}
+                                        onChange={(event) =>
+                                            setFieldValue('background_image', event.target.value || null)
+                                        }
+                                        className={SELECT_CLASS}
+                                        aria-describedby='background_image_help'
+                                    />
+                                    <p id='background_image_help' className='mt-2 text-sm text-gray-300'>
+                                        Keep the image hosted on a trusted HTTPS site. The preview shows it at low opacity.
+                                    </p>
+                                    {values.background_image && (
+                                        <Button.Text
+                                            className='mt-2 w-full'
+                                            onClick={() => setFieldValue('background_image', null)}
+                                        >
+                                            Remove background image
+                                        </Button.Text>
+                                    )}
                                 </BorderedBox>
 
                                 <div className='sticky bottom-0 z-20 mt-4 bg-gray-700 px-6 pb-5'>

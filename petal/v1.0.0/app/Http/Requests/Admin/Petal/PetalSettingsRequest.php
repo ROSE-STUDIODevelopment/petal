@@ -59,10 +59,7 @@ class PetalSettingsRequest extends AdminFormRequest
             'glass_blur' => ['required', 'integer', 'between:0,40'],
             'font_family' => ['required', 'string', 'in:system,serif,monospace'],
             'ambient_effect' => ['required', 'string', 'in:none,aurora,petals'],
-            'background_image' => ['nullable', 'url'],
-            'background_video' => ['nullable', 'url'],
-            'custom_css' => ['nullable', 'string', 'max:100000'],
-            'custom_js' => ['nullable', 'string', 'max:100000'],
+            'background_image' => ['nullable', 'url', 'regex:/^https:\/\//i', 'max:2048'],
             'sidebar_style' => ['required', 'string', 'in:fixed,collapsible-mini,floating-dock,top-navbar'],
             'login_layout' => ['required', 'string', 'in:split-showcase,frosted-glass,minimal-floating'],
         ];

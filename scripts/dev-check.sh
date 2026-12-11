@@ -90,6 +90,28 @@ else
     fail 'Root and release Petal theme configs differ'
 fi
 
+if php -r '
+function env($key, $default = null) { return $default; }
+$config = require "config/petalTheme.php";
+$presets = $config["presets"] ?? [];
+if (count($presets) < 15) {
+    fwrite(STDERR, "Expected at least 15 built-in theme presets.\n");
+    exit(1);
+}
+foreach ($presets as $name => $tokens) {
+    foreach (["primary", "surface", "glass", "accent"] as $token) {
+        if (!isset($tokens[$token]) || !preg_match("/^#[0-9a-f]{6}$/i", $tokens[$token])) {
+            fwrite(STDERR, "Invalid {$token} token in preset {$name}.\n");
+            exit(1);
+        }
+    }
+}
+'; then
+    pass 'Built-in theme preset palettes'
+else
+    fail 'A built-in theme preset is incomplete or invalid'
+fi
+
 if grep -R -n -E "@blueprint/|@include\('blueprint\.dashboard\.dashboard'\)" \
     petal/v1.0.0/resources/scripts petal/v1.0.0/resources/views; then
     fail 'Hard Blueprint dependencies remain in Petal resources'

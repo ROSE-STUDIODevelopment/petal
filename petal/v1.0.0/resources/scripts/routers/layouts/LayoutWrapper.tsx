@@ -21,6 +21,7 @@ export default ({
     const { background, backgroundFaded } = useStoreState(
         (state: ApplicationStore) => state.settings.data!.petal.styling
     );
+    const themeBackground = useStoreState((state: ApplicationStore) => state.settings.data!.petal.theme?.background_image);
 
     const { floating: isFloating, setFloating } = useFloating();
 
@@ -35,7 +36,20 @@ export default ({
         <div>{children}</div>
     ) : (
         <>
-            <div className={`min-h-screen flex h-full bg-gray-800 relative z-10`}>
+            <div
+                className={`min-h-screen flex h-full bg-gray-800 relative z-10`}
+                style={
+                    themeBackground
+                        ? {
+                              backgroundImage:
+                                  'linear-gradient(color-mix(in srgb, rgb(var(--gray800)) 88%, transparent), color-mix(in srgb, rgb(var(--gray800)) 88%, transparent)), var(--petal-background-image)',
+                              backgroundPosition: 'center',
+                              backgroundSize: 'cover',
+                              backgroundAttachment: 'fixed',
+                          }
+                        : undefined
+                }
+            >
                 {background && (
                     <div
                         className={`absolute top-0 left-0 w-full h-full bg-center bg-no-repeat bg-cover bg-fixed -z-10 

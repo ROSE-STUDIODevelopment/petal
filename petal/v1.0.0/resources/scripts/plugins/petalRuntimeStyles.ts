@@ -18,7 +18,8 @@ interface Rule {
 const RULES: Rule[] = [
     {
         enabled: (settings?: PetalSettings) => Boolean(settings?.styling?.backdrop),
-        css: () => '.backdrop{backdrop-filter:blur(16px);}',
+        css: (settings?: PetalSettings) =>
+            `.backdrop{backdrop-filter:blur(${Math.min(40, Math.max(0, settings?.theme?.glass_blur ?? 16))}px);}`,
     },
     {
         enabled: () => true,
@@ -112,6 +113,22 @@ const apply = (settings?: PetalSettings): void => {
         if (Number.isFinite(theme.glass_blur)) {
             document.documentElement.style.setProperty('--petal-glass-blur', `${theme.glass_blur}px`);
         }
+        let backgroundImage = '';
+        if (typeof theme.background_image === 'string' && theme.background_image.trim() !== '') {
+            try {
+                const url = new URL(theme.background_image, window.location.origin);
+                if (url.protocol === 'https:') {
+                    backgroundImage = `url(${JSON.stringify(url.href)})`;
+                }
+            } catch {
+                backgroundImage = '';
+            }
+        }
+        if (backgroundImage) {
+            document.documentElement.style.setProperty('--petal-background-image', backgroundImage);
+        } else {
+            document.documentElement.style.removeProperty('--petal-background-image');
+        }
     }
 
     let style = document.getElementById(STYLE_ELEMENT_ID) as HTMLStyleElement | null;
@@ -124,7 +141,8 @@ const apply = (settings?: PetalSettings): void => {
     const css = RULES.filter((rule) => rule.enabled(settings))
         .map((rule) => rule.css(settings))
         .join('');
-    if (style.textContent !== css) style.textContent = css;
+    const completeCss = `${css}@media(prefers-reduced-motion:reduce){body::before{animation:none!important;}}`;
+    if (style.textContent !== completeCss) style.textContent = completeCss;
 };
 
 export const bootstrapPetalRuntimeStyles = (initialSettings?: SiteSettings): void => {

@@ -26,7 +26,7 @@ Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. I
 | Area | Petal capabilities |
 | --- | --- |
 | Branding | Petal lotus logo, theme colors, panel title, favicon, metadata and footer configuration |
-| Appearance | Six presets, color-token overrides, client appearance preferences, login layouts, radius and glass settings |
+| Appearance | Fifteen built-in presets, custom presets, live token overrides, background image, login layouts, radius and glass settings |
 | Admin | Theme Studio and Petal configuration sections for styling, colors, navigation, announcements, widgets, social links, mail and advanced options |
 | Dashboard | Server organization, card/table presentation, filtering, favorites/folders, ordering and quick actions |
 | Server pages | Console enhancements, resource views, file tools, databases, backups, schedules, startup variables and subuser tools |
@@ -205,7 +205,7 @@ php artisan list petal
 
 ## Theme presets
 
-Petal ships nine color-token presets. Each has `primary`, `surface`, `glass` and `accent` values:
+Petal ships fifteen color-token presets. Each has `primary`, `surface`, `glass` and `accent` values:
 
 | Preset | Primary | Surface | Glass | Accent |
 | --- | --- | --- | --- | --- |
@@ -218,6 +218,12 @@ Petal ships nine color-token presets. Each has `primary`, `surface`, `glass` and
 | Oceanic Jade | `#2DD4BF` | `#0B1719` | `#102729` | `#86EFAC` |
 | Ember Rose | `#FB7185` | `#1B1116` | `#2A171F` | `#FDBA74` |
 | Arctic Blue | `#60A5FA` | `#101722` | `#192638` | `#A5F3FC` |
+| Twilight Plum | `#C084FC` | `#17121F` | `#261B32` | `#F0ABFC` |
+| Glacier Mint | `#5EEAD4` | `#111B1B` | `#1A2B29` | `#BAF7D0` |
+| Desert Dusk | `#F4A261` | `#201711` | `#332419` | `#E9C46A` |
+| Rose Quartz | `#E879A9` | `#1E141B` | `#30202B` | `#FBCFE8` |
+| Forest Fern | `#84CC16` | `#141A12` | `#222D1C` | `#D9F99D` |
+| Lunar Silver | `#CBD5E1` | `#151A22` | `#232B36` | `#93C5FD` |
 
 Switch presets in the admin Theme Studio, the interactive manager, or directly with Artisan:
 
@@ -237,9 +243,9 @@ The Theme Studio also previews selectable system, serif, and monospace fonts, am
 | --- | --- |
 | `brand` | Brand name, logo paths, favicon and copyright label |
 | `license` | Optional `PETAL_LICENSE_KEY` value |
-| `preset` / `presets` | Default preset ID and nine built-in token palettes |
+| `preset` / `presets` | Default preset ID and fifteen built-in token palettes |
 | `colors` | Optional environment token overrides: `PETAL_PRIMARY`, `PETAL_SURFACE`, `PETAL_GLASS`, `PETAL_ACCENT` |
-| `appearance` | Default border radius, glass blur, font family, ambient effect, background media slots, custom CSS/JS slots and login layout |
+| `appearance` | Default border radius, glass blur, font family, ambient effect, HTTPS background image and login layout |
 | `layout` | Default sidebar style, custom navigation links and footer columns |
 | `announcements` | Default announcement enabled state, type, message, dismiss behavior and schedule |
 | `maintenance` | Default maintenance message, schedule and bypass roles |
@@ -449,7 +455,7 @@ If installation failed, inspect the command output before retrying and restore f
 - Review remote scripts and repository changes before running them with elevated privileges.
 - Do not paste secrets into issue reports, exports, logs or pull requests.
 - Use an administrator account only when editing global Petal settings.
-- Treat custom CSS/JavaScript and remote media URLs as trusted-admin input; apply your panel's content security policy.
+- Allow only trusted HTTPS hosts for the optional remote background image; clients load that image directly from its host.
 - Take database and filesystem backups before installing, updating, importing settings or uninstalling.
 - Test upgrades and restores on a disposable panel clone before production.
 - Keep the panel, PHP, Node.js/Yarn and dependency lockfiles updated using their upstream maintenance guidance.

@@ -22,6 +22,7 @@ export interface SiteSettings {
             accent: string;
             border_radius: number;
             glass_blur: number;
+            background_image?: string | null;
             font_family?: 'system' | 'serif' | 'monospace';
             ambient_effect?: 'none' | 'aurora' | 'petals';
             sidebar_style: 'fixed' | 'collapsible-mini' | 'floating-dock' | 'top-navbar';
