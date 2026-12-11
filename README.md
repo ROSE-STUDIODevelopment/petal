@@ -1,4 +1,4 @@
-# Petal for Pterodactyl Panel
+# Petal for Pterodactyl Panel For The Dev
 
 Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. It packages a Petal-branded client experience, an admin theme studio, appearance presets, panel integrations, and operational Artisan commands as a versioned panel overlay.
 
