@@ -14,14 +14,15 @@ Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. T
 
 ## Install
 
-Run commands from the target Pterodactyl Panel root. Make a database and file backup first. Petal installation uses the checked-in `petal/v1.0.0` release; it does not fetch or execute remote theme packages.
+For the interactive Arix-style manager on a server with Git and PHP installed, run:
 
 ```bash
-php artisan petal:install --dry-run
-php artisan petal:install
+bash <(curl -fsSL https://raw.githubusercontent.com/Axolqt/petal/main/petal.sh)
 ```
 
-The installer checks the panel directories and writable paths, runs the Petal migrations, clears stale caches, builds production assets when a panel `package.json` is available, and warms application caches. Use `--skip-build` when assets are built separately, or `--force` for non-interactive execution.
+The manager checks `/var/www/pterodactyl` first, or prompts for the panel path. Specify another checkout with `--path=/path/to/pterodactyl`. It shows the local and GitHub commit versions and opens the interactive menu. Use `--install`, `--update`, `--uninstall`, `--repair`, or `--doctor` to select a non-interactive action; `--force` skips confirmation and `--branch=BRANCH` selects an update branch. The compatibility bootstrapper `install.sh` starts the same manager in install mode.
+
+Before installing, Petal stores a timestamped backup of every panel file it may replace, plus the frontend manifests and compiled assets, under `storage/app/petal/backups/`. It does not back up or overwrite `.env` or user storage data. The installer installs missing frontend packages, applies migrations, builds production assets, refreshes caches, exits maintenance mode, and repairs storage/cache/asset permissions. Run a database backup as well; uninstall deliberately leaves database tables and server data untouched.
 
 After installation, sign in as a panel administrator, open `/admin/petal/theme`, choose a preset, and save. Existing editor sections are available in the Petal navigation. Client appearance controls are under Account settings.
 
@@ -32,20 +33,24 @@ php artisan petal:export storage/app/petal-backup.json
 php artisan petal:update
 ```
 
-`petal:update` writes a timestamped snapshot under `storage/app/petal/backups/` before running migrations, rebuilding assets (when the panel package manifest exists), clearing caches, warming caches, and restarting queue workers. Review backups and retain them outside the panel host according to your backup policy.
+`petal:update` fetches the selected branch from GitHub (default `main`), backs up Petal settings and every file it will replace under `storage/app/petal/backups/`, installs dependencies, migrates, rebuilds assets, refreshes caches, restarts queue workers, exits maintenance mode, and repairs permissions. On migration or build failure it restores the prior files and saved Petal settings. Use `--branch=BRANCH` to select another branch. Review and retain backups outside the panel host according to your backup policy.
+
+### Interactive manager
+
+Run `php artisan petal` in a terminal to open the color-coded menu. It offers install, update, uninstall/restore, repair, diagnostics, and preset switching. For scripted use, the equivalent actions are `php artisan petal --install`, `--update`, `--uninstall`, `--repair`, and `--doctor`. Uninstall restores the recorded stock backup; if no backup exists, it only downloads an official Pterodactyl archive when the exact panel version can be detected. It never guesses a release and never changes the database.
 
 ## Artisan command reference
 
 | Command | Behavior |
 | --- | --- |
-| `petal:install` | Validate prerequisites and perform migrations, cache maintenance, and the optional production asset build. Supports `--dry-run`, `--skip-build`, and `--force`. |
-| `petal:update` | Snapshot Petal configuration and database settings, migrate, rebuild assets, refresh caches, and restart queues. |
+| `petal:install` | Validate prerequisites, install missing frontend packages, migrate, build assets, refresh caches, exit maintenance mode, and repair permissions. Supports `--dry-run`, `--skip-build`, and `--force`. |
+| `petal:update` | Fetch a selected Git branch, snapshot and update Petal files/settings, install dependencies, migrate, rebuild assets, refresh caches, restart queues, and roll back changed files/settings after a failure. Supports `--branch` and `--force`. |
+| `petal` | Open the interactive Petal manager, or select an action with `--install`, `--update`, `--uninstall`, `--repair`, or `--doctor`. Supports `--force`, `--branch`, and `--preset`. |
 | `petal:theme --preset=sakura-bloom` | Persist and activate one of the six presets. Omitting `--preset` prompts interactively. |
 | `petal:doctor` | Report PHP, runtime tooling, file permissions, database table, asset, and old-brand identifier checks. |
 | `petal:export [path]` | Export Petal configuration and database settings as JSON. Defaults to `petal-export.json`. |
 | `petal:import path.json --force` | Validate an export and transactionally replace saved Petal settings. Without `--force`, asks before replacement. |
 | `petal:reset --force` | Save a pre-reset export, clear database overrides, and restore the Sakura Bloom preset. |
-| `petal {install|update|uninstall}` | Compatibility command for older local package installations. It only operates on the local Petal package. |
 
 Use `php artisan list petal` to see commands registered by the target panel version. Do not run these commands against a production panel before reviewing the backup and the command plan.
 

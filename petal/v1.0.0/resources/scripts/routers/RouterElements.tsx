@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React from 'react';
 import { ServerContext } from '@/state/server';
 import routes from '@/routers/routes';
 import { NavLink, Route, Switch, useRouteMatch } from 'react-router-dom';
@@ -14,21 +14,6 @@ import Can from '@/components/elements/Can';
 import { LinkCategory, LinkItem } from '@/api/admin/Link';
 import { useTranslation } from 'react-i18next';
 import { StarIcon } from '@heroicons/react/solid';
-
-// --- BLUEPRINT IMPORTS ---
-import blueprintRoutes from '@blueprint/extends/routers/routes';
-import { HiOutlineAdjustments, HiAdjustments } from 'react-icons/hi';
-import { LuSlidersVertical } from 'react-icons/lu';
-import { RiSoundModuleLine, RiSoundModuleFill } from 'react-icons/ri';
-
-const ICON_MAP: Record<string, number> = {
-    heroicons: 0,
-    heroiconsFilled: 1,
-    lucide: 2,
-    remixicon: 3,
-    remixiconFilled: 4,
-};
-// -------------------------
 
 const shouldDisplayRoute = (route: any, nestId?: number, eggId?: number): boolean => {
     const hasNestMatch = route.nestIds?.includes(nestId ?? 0) || route.nestId === nestId;
@@ -166,112 +151,14 @@ const Category = (props: LinkCategory) => {
     );
 };
 
-// --- BLUEPRINT LOGIC INJECTION ---
-const blueprintExtensions = [...new Set(blueprintRoutes.server.map((route) => route.identifier))];
-
-const useExtensionEggs = () => {
-    const [extensionEggs, setExtensionEggs] = useState<{ [x: string]: string[] }>(
-        blueprintExtensions.reduce((prev, current) => ({ ...prev, [current]: ['-1'] }), {})
-    );
-
-    useEffect(() => {
-        (async () => {
-            const newEggs: { [x: string]: string[] } = {};
-            for (const id of blueprintExtensions) {
-                try {
-                    const resp = await fetch(`/api/client/extensions/blueprint/eggs?${new URLSearchParams({ id })}`);
-                    newEggs[id] = (await resp.json()) as string[];
-                } catch (e) {
-                    newEggs[id] = ['-1'];
-                }
-            }
-            setExtensionEggs(newEggs);
-        })();
-    }, []);
-
-    return extensionEggs;
-};
-
-const useBlueprintServerRoutes = () => {
-    const rootAdmin = useStoreState((state: ApplicationStore) => state.user.data?.rootAdmin ?? false);
-    const serverEgg = ServerContext.useStoreState((state) => state.server.data?.BlueprintFramework?.eggId);
-    const extensionEggs = useExtensionEggs();
-
-    return useMemo(() => {
-        return blueprintRoutes.server
-            .filter((route) => !!route.name)
-            .filter((route) => (route.adminOnly ? rootAdmin : true))
-            .filter((route) => {
-                const eggs = extensionEggs[route.identifier];
-                if (!eggs) return false;
-                return eggs.includes('-1') || eggs.includes(String(serverEgg));
-            });
-    }, [rootAdmin, serverEgg, extensionEggs]);
-};
-
-const renderBlueprintIcon = (route: any, iconType: string) => {
-    const iconIndex = ICON_MAP[iconType] ?? 0;
-    let IconComponent = null;
-    if (route.icon) {
-        if (Array.isArray(route.icon)) {
-            IconComponent = route.icon[iconIndex];
-        } else {
-            IconComponent = route.icon;
-        }
-    } else {
-        const DEFAULT_ICON = [HiOutlineAdjustments, HiAdjustments, LuSlidersVertical, RiSoundModuleLine, RiSoundModuleFill];
-        IconComponent = DEFAULT_ICON[iconIndex];
-    }
-    return IconComponent ? <IconComponent size="1.25rem" /> : null;
-};
-
-const BlueprintLink = ({ route }: { route: any }) => {
-    const buildPath = usePathBuilder();
-    const iconType = useStoreState((state: ApplicationStore) => state.settings.data?.petal?.icon ?? 'heroicons');
-    const { t } = useTranslation('petal/navigation');
-    
-    const inner = (
-        <NavLink
-            to={buildPath(route.path, true)}
-            exact={route.exact}
-            className='routers_link'
-        >
-            <div className='routers_link_icon'>
-                {renderBlueprintIcon(route, iconType)}
-            </div>
-            <span className='routers_link_title'>{t(route.name) || route.name}</span>
-        </NavLink>
-    );
-
-    return route.permission ? (
-        <Can action={route.permission} matchAny>
-            {inner}
-        </Can>
-    ) : inner;
-};
-// ---------------------------------
-
 export const Navigation = () => {
     const links = useStoreState((state: ApplicationStore) => state.settings.data?.petal?.links ?? {});
-    const blueprintServerRoutes = useBlueprintServerRoutes();
 
     return (
         <React.Fragment>
             {Object.values(links).map((category, index) => (
                 <Category key={index} {...category} />
             ))}
-
-            {/* BLUEPRINT EXTENSIONS MENU */}
-            {blueprintServerRoutes.length > 0 && (
-                <div className='routers_category-wrapper'>
-                    <span className='routers_category'>Extensions</span>
-                    <div className='routers_links'>
-                        {blueprintServerRoutes.map((route) => (
-                            <BlueprintLink key={route.path} route={route} />
-                        ))}
-                    </div>
-                </div>
-            )}
         </React.Fragment>
     );
 };
@@ -282,7 +169,6 @@ export const ComponentLoader = () => {
     const dashboardPage = useStoreState((state: ApplicationStore) => state.settings.data?.petal?.advanced?.dashboardPage ?? true);
     const { nestId, eggId, tier } = useServerIds();
     const buildPath = usePathBuilder();
-    const blueprintServerRoutes = useBlueprintServerRoutes();
 
     const canShowWithTier = (routePath: string): boolean => {
         const link = Object.values(links ?? {})
@@ -316,15 +202,6 @@ export const ComponentLoader = () => {
                         </PermissionRoute>
                     );
                 })}
-
-                {/* BLUEPRINT COMPONENTS ROUTES */}
-                {blueprintServerRoutes.map(({ path, permission, component: Component }) => (
-                    <PermissionRoute key={path} permission={permission} path={buildPath(path)} exact>
-                        <Spinner.Suspense>
-                            <Component />
-                        </Spinner.Suspense>
-                    </PermissionRoute>
-                ))}
 
                 <Route path={'*'} component={NotFound} />
             </Switch>

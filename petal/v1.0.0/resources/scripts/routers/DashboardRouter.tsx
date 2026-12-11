@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React from 'react';
 import { NavLink, Route, Switch, useLocation } from 'react-router-dom';
 import DashboardContainer from '@/components/dashboard/dashboard/DashboardContainer';
 import { NotFound } from '@/components/elements/ScreenBlock';
@@ -13,14 +13,6 @@ import Announcement from '@/components/elements/Announcement';
 import { useStoreState } from 'easy-peasy';
 import { ApplicationStore } from '@/state';
 import { useTranslation } from 'react-i18next';
-
-// --- BLUEPRINT IMPORTS ---
-import { NavigationLinks } from '@blueprint/extends/routers/DashboardRouter';
-import BeforeSubNavigation from '@blueprint/components/Navigation/SubNavigation/BeforeSubNavigation';
-import AdditionalAccountItems from '@blueprint/components/Navigation/SubNavigation/AdditionalAccountItems';
-import AfterSubNavigation from '@blueprint/components/Navigation/SubNavigation/AfterSubNavigation';
-import blueprintRoutes from '@blueprint/extends/routers/routes';
-// -------------------------
 
 export default () => {
     const { t } = useTranslation('petal/account');
@@ -45,10 +37,6 @@ export default () => {
                             <p className={'text-lg font-medium text-gray-300'}>{t('account-settings')}</p>
                         </div>
                         <div className='flex items-center gap-x-8'>
-
-                            {/* BLUEPRINT SUB-NAVIGATION INJECTED */}
-                            <BeforeSubNavigation />
-                            <NavigationLinks />
 
                             <NavLink
                                 to={'/account'}
@@ -102,10 +90,6 @@ export default () => {
                                 {t('activity')}
                             </NavLink>
 
-                            {/* BLUEPRINT SUB-NAVIGATION INJECTED */}
-                            <AdditionalAccountItems />
-                            <AfterSubNavigation />
-
                         </div>
                     </ContentContainer>
                 </div>
@@ -118,13 +102,6 @@ export default () => {
                             <DashboardContainer />
                         </Route>
                         {routes.account.map(({ path, component: Component }) => (
-                            <Route key={path} path={`/account/${path}`.replace('//', '/')} exact>
-                                <Component />
-                            </Route>
-                        ))}
-
-                        {/* BLUEPRINT ROUTES PROPERLY INJECTED IN PETAL UI */}
-                        {(blueprintRoutes.account || []).map(({ path, component: Component }) => (
                             <Route key={path} path={`/account/${path}`.replace('//', '/')} exact>
                                 <Component />
                             </Route>

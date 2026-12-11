@@ -1,4 +1,4 @@
-@include('blueprint.dashboard.dashboard')
+@includeIf('blueprint.dashboard.dashboard')
 @yield('blueprint.lib')
 
 <!DOCTYPE html>

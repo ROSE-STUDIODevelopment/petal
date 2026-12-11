@@ -7,6 +7,8 @@ namespace Pterodactyl\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\Process\Process;
+use Throwable;
 
 class PetalDoctor extends Command
 {
@@ -15,16 +17,27 @@ class PetalDoctor extends Command
 
     public function handle(): int
     {
+        $settingsTable = false;
+        try {
+            $settingsTable = Schema::hasTable('petal_settings');
+        } catch (Throwable) {
+            $settingsTable = false;
+        }
+        $preset = config('petalTheme.preset');
+        $assetsPath = base_path('public/assets');
+
         $checks = [
             'PHP 8.2+' => PHP_VERSION_ID >= 80200,
             'Node.js' => $this->commandExists('node'),
-            'Composer' => $this->commandExists('composer'),
+            'Yarn' => $this->commandExists('yarn'),
             'Petal package' => File::isDirectory(base_path('petal/v1.0.0')),
             'Petal config' => File::isFile(config_path('petalTheme.php')),
             'Storage writable' => is_writable(storage_path()),
             'Bootstrap cache writable' => is_writable(base_path('bootstrap/cache')),
-            'Petal settings table' => Schema::hasTable('petal_settings'),
+            'Petal settings table' => $settingsTable,
             'Public Petal asset' => File::isFile(base_path('petal/v1.0.0/public/petal/Petal.svg')),
+            'Compiled panel assets' => File::isDirectory($assetsPath) && count(File::files($assetsPath)) > 0,
+            'Active Petal preset' => is_string($preset) && array_key_exists($preset, config('petalTheme.presets', [])),
             'No legacy identifiers' => !$this->hasLegacyIdentifiers(),
         ];
         $rows = [];
@@ -39,8 +52,14 @@ class PetalDoctor extends Command
 
     private function commandExists(string $command): bool
     {
-        $path = trim((string) shell_exec("command -v " . escapeshellarg($command) . " 2>/dev/null"));
-        return $path !== '';
+        $process = new Process([$command, '--version'], base_path());
+        try {
+            $process->run();
+        } catch (Throwable) {
+            return false;
+        }
+
+        return $process->isSuccessful();
     }
 
     private function hasLegacyIdentifiers(): bool
