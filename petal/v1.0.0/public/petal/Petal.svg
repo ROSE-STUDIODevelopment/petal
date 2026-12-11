@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Petal">
+  <defs>
+    <linearGradient id="petal" x1="10" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB3C6"/>
+      <stop offset="1" stop-color="#F06A8A"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 6C20 6 12 16 12 27c0 13 9 22 20 31 11-9 20-18 20-31C52 16 44 6 32 6Z" fill="url(#petal)" opacity=".95"/>
+  <path d="M32 12c-7 8-7 19 0 39 7-20 7-31 0-39Z" fill="#fff" opacity=".72"/>
+  <path d="M29 19C18 20 14 29 15 39c6-8 11-13 14-20ZM35 19c11 1 15 10 14 20-6-8-11-13-14-20Z" fill="#FFDCE6" opacity=".88"/>
+</svg>
