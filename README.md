@@ -205,7 +205,7 @@ php artisan list petal
 
 ## Theme presets
 
-Petal ships six color-token presets. Each has `primary`, `surface`, `glass` and `accent` values:
+Petal ships nine color-token presets. Each has `primary`, `surface`, `glass` and `accent` values:
 
 | Preset | Primary | Surface | Glass | Accent |
 | --- | --- | --- | --- | --- |
@@ -215,6 +215,9 @@ Petal ships six color-token presets. Each has `primary`, `surface`, `glass` and 
 | Frost Lotus | `#6366F1` | `#EEF2FF` | `#FFFFFF` | `#38BDF8` |
 | Solar Flare | `#F59E0B` | `#17130F` | `#261E16` | `#FB923C` |
 | Cyber Petal | `#22D3EE` | `#08111F` | `#0B1C30` | `#E879F9` |
+| Oceanic Jade | `#2DD4BF` | `#0B1719` | `#102729` | `#86EFAC` |
+| Ember Rose | `#FB7185` | `#1B1116` | `#2A171F` | `#FDBA74` |
+| Arctic Blue | `#60A5FA` | `#101722` | `#192638` | `#A5F3FC` |
 
 Switch presets in the admin Theme Studio, the interactive manager, or directly with Artisan:
 
@@ -234,7 +237,7 @@ The Theme Studio also previews selectable system, serif, and monospace fonts, am
 | --- | --- |
 | `brand` | Brand name, logo paths, favicon and copyright label |
 | `license` | Optional `PETAL_LICENSE_KEY` value |
-| `preset` / `presets` | Default preset ID and six built-in token palettes |
+| `preset` / `presets` | Default preset ID and nine built-in token palettes |
 | `colors` | Optional environment token overrides: `PETAL_PRIMARY`, `PETAL_SURFACE`, `PETAL_GLASS`, `PETAL_ACCENT` |
 | `appearance` | Default border radius, glass blur, font family, ambient effect, background media slots, custom CSS/JS slots and login layout |
 | `layout` | Default sidebar style, custom navigation links and footer columns |

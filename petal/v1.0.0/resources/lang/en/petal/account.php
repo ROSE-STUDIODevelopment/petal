@@ -15,22 +15,35 @@ return [
     ],
 
     'update-email' => [
+        'title' => 'Update Email Address',
+        'description' => 'Change the email address used to sign in to your account.',
         'isUpdated' => 'Your primary email has been updated',
         'update' => 'Update Email',
         'email' => 'Email',
         'confirm' => 'Confirm Password',
+        'change-email' => 'Change Email',
     ],
 
     'appearance' => [
         'title' => 'Appearance',
         'lightDarkMode' => 'Light/Dark Mode',
+        'lightDarkMode-description' => 'Choose the panel color mode for this device.',
         'light' => 'Light',
         'dark' => 'Dark',
         'language' => 'Panel Language',
+        'language-description' => 'Choose the language used across the panel.',
+        'display-mode' => 'Display Density',
+        'display-mode-description' => 'Choose the amount of space used by interface elements.',
+        'normal' => 'Comfortable',
+        'compact' => 'Compact',
         'panel-sounds' => 'Panel Sounds',
+        'panel-sounds-description' => 'Play subtle sounds for supported panel events.',
         'on' => 'On',
         'off' => 'Off',
         'privacy-mode' => 'Privacy Mode',
+        'privacy-mode-description' => 'Hide sensitive server and account details on screen.',
+        'animations' => 'Interface Animations',
+        'animations-description' => 'Enable or reduce decorative interface motion.',
     ],
 
     'twofactor' => [

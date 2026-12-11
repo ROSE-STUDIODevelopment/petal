@@ -22,7 +22,10 @@ class PetalLang extends Command
             File::cleanDirectory($distPath);
 
             foreach (File::allFiles($langDir) as $file) {
-                if (str_contains($file->getPath(), '/dist')) {
+                if (
+                    $file->getPath() === $distPath ||
+                    str_starts_with($file->getPath(), $distPath . DIRECTORY_SEPARATOR)
+                ) {
                     continue;
                 }
 

@@ -59,6 +59,37 @@ else
     pass 'No Laravel runCommand() helper collisions'
 fi
 
+if php -r '
+$translations = require "petal/v1.0.0/resources/lang/en/petal/account.php";
+$required = [
+    "update-email.title", "update-email.description", "update-email.change-email",
+    "appearance.lightDarkMode-description", "appearance.display-mode",
+    "appearance.display-mode-description", "appearance.normal", "appearance.compact",
+    "appearance.panel-sounds-description", "appearance.privacy-mode-description",
+    "appearance.animations", "appearance.animations-description",
+];
+foreach ($required as $path) {
+    $value = $translations;
+    foreach (explode(".", $path) as $segment) {
+        $value = is_array($value) ? ($value[$segment] ?? null) : null;
+    }
+    if (!is_string($value) || $value === "") {
+        fwrite(STDERR, "Missing English translation: {$path}\n");
+        exit(1);
+    }
+}
+'; then
+    pass 'Account and appearance translation keys'
+else
+    fail 'Required account and appearance translations are missing'
+fi
+
+if cmp -s config/petalTheme.php petal/v1.0.0/config/petalTheme.php; then
+    pass 'Root and release Petal theme configs match'
+else
+    fail 'Root and release Petal theme configs differ'
+fi
+
 if grep -R -n -E "@blueprint/|@include\('blueprint\.dashboard\.dashboard'\)" \
     petal/v1.0.0/resources/scripts petal/v1.0.0/resources/views; then
     fail 'Hard Blueprint dependencies remain in Petal resources'

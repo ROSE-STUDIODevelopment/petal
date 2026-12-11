@@ -19,6 +19,9 @@ return [
         'frost-lotus' => ['primary' => '#6366F1', 'surface' => '#EEF2FF', 'glass' => '#FFFFFF', 'accent' => '#38BDF8'],
         'solar-flare' => ['primary' => '#F59E0B', 'surface' => '#17130F', 'glass' => '#261E16', 'accent' => '#FB923C'],
         'cyber-petal' => ['primary' => '#22D3EE', 'surface' => '#08111F', 'glass' => '#0B1C30', 'accent' => '#E879F9'],
+        'oceanic-jade' => ['primary' => '#2DD4BF', 'surface' => '#0B1719', 'glass' => '#102729', 'accent' => '#86EFAC'],
+        'ember-rose' => ['primary' => '#FB7185', 'surface' => '#1B1116', 'glass' => '#2A171F', 'accent' => '#FDBA74'],
+        'arctic-blue' => ['primary' => '#60A5FA', 'surface' => '#101722', 'glass' => '#192638', 'accent' => '#A5F3FC'],
     ],
     'colors' => [
         'primary' => env('PETAL_PRIMARY', null),

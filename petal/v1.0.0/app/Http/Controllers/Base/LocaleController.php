@@ -43,7 +43,8 @@ class LocaleController extends Controller
             $response[$locale] = [];
             foreach ($namespaces as $namespace) {
                 $transformedNamespace = str_replace(['-'], ['/'], $namespace);
-                $translations = $this->loader->load($locale, 'dist/' . $namespace);
+                $compiledNamespace = str_replace('/', '-', $namespace);
+                $translations = $this->loader->load($locale, 'dist/' . $compiledNamespace);
                 if ($translations === []) {
                     $translations = $this->loader->load($locale, $transformedNamespace);
                 }
