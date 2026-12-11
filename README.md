@@ -343,6 +343,22 @@ yarn build:production
 
 Use the panel's lockfile and official Node/Yarn instructions. Do not add a competing root `package.json` or Composer setup here.
 
+### Apply uncommitted work to a disposable panel
+
+To try the current local working tree in a separate development panel, first preview the files:
+
+```bash
+bash scripts/dev-overlay.sh --panel=/srv/pterodactyl-dev
+```
+
+After checking the target and file count, apply it explicitly:
+
+```bash
+bash scripts/dev-overlay.sh --panel=/srv/pterodactyl-dev --apply
+```
+
+The helper saves replaced files below the panel's `storage/app/petal/dev-overlays/`, refuses symlink destinations, and never copies `.env` or storage content. It does not run migrations or builds for you. See [CONTRIBUTING.md](CONTRIBUTING.md) for the developer test loop and recovery notes.
+
 ### Useful source map
 
 | Change area | Main paths |

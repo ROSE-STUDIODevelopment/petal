@@ -40,7 +40,7 @@ else
 fi
 
 shell_files=()
-for file in petal.sh install.sh; do
+for file in petal.sh install.sh scripts/dev-overlay.sh scripts/dev-check.sh; do
     [[ -f "$file" ]] && shell_files+=("$file")
 done
 if command -v bash >/dev/null 2>&1 && ((${#shell_files[@]})); then
