@@ -459,3 +459,7 @@ If installation failed, inspect the command output before retrying and restore f
 - Take database and filesystem backups before installing, updating, importing settings or uninstalling.
 - Test upgrades and restores on a disposable panel clone before production.
 - Keep the panel, PHP, Node.js/Yarn and dependency lockfiles updated using their upstream maintenance guidance.
+
+## License
+
+The root `LICENSE` is the canonical Petal product license and is also included in the versioned release overlay. It expressly permits the copyright holder to distribute and sell Petal, including through commercial marketplaces. Purchasers may install and modify their copy for their own panel use, but may not redistribute or resell the package. Third-party dependencies and assets remain under their respective licenses.

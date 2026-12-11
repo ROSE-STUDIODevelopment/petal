@@ -112,6 +112,15 @@ else
     fail 'A built-in theme preset is incomplete or invalid'
 fi
 
+if [[ -f LICENSE && -f petal/v1.0.0/LICENSE ]] &&
+    cmp -s LICENSE petal/v1.0.0/LICENSE &&
+    grep -q 'may advertise, distribute, sublicense, and sell Petal Theme' LICENSE &&
+    ! grep -qi 'non-compete restriction' LICENSE; then
+    pass 'Petal commercial distribution license'
+else
+    fail 'Petal root and release licenses are missing, inconsistent, or restrict distribution'
+fi
+
 if grep -R -n -E "@blueprint/|@include\('blueprint\.dashboard\.dashboard'\)" \
     petal/v1.0.0/resources/scripts petal/v1.0.0/resources/views; then
     fail 'Hard Blueprint dependencies remain in Petal resources'
