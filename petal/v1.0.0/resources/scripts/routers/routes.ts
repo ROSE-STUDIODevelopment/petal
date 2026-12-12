@@ -20,6 +20,7 @@ import AccountSecurityContainer from '@/components/dashboard/account/AccountSecu
 
 const FileEditContainer = lazy(() => import('@/components/server/files/FileEditContainer'));
 const ScheduleEditContainer = lazy(() => import('@/components/server/schedules/ScheduleEditContainer'));
+const AddonsContainer = lazy(() => import('@/components/server/addons/AddonsContainer'));
 
 /*
         ██╗██╗  ░██╗░░░░░░░██╗░█████╗░██████╗░███╗░░██╗  ██╗██╗
@@ -173,6 +174,12 @@ export default {
             permission: 'file.*',
             name: undefined,
             component: CodeEditorContainer,
+        },
+        {
+            path: '/addons',
+            permission: 'file.create',
+            name: 'plugins',
+            component: AddonsContainer,
         },
         {
             path: '/databases',

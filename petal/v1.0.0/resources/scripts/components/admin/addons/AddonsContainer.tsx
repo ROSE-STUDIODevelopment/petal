@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import EditorWrapper from '../elements/EditorWrapper';
-import { Button, styles } from '@/components/elements/button/index';
-import TitledGreyBox from '@/components/elements/TitledGreyBox';
+import { styles } from '@/components/elements/button/index';
 import Input from '@/components/elements/Input';
 import Label from '@/components/elements/Label';
 import Badge from '@/components/elements/Badge';
@@ -10,7 +9,6 @@ import {
     BanIcon,
     BeakerIcon,
     CloudDownloadIcon,
-    CogIcon,
     CollectionIcon,
     DocumentDownloadIcon,
     DocumentTextIcon,
@@ -24,111 +22,160 @@ import {
 } from '@heroicons/react/outline';
 import classNames from 'classnames';
 
+type AddonStatus = 'available' | 'partial' | 'unavailable' | 'built-in';
+
 const Addons = [
     {
         icon: DocumentDownloadIcon,
         name: 'Plugin Installer',
         game: 'minecraft',
-        description: 'Easily install plugins for your servers with a single click.',
+        description: 'Search Modrinth for server plugins, choose a loader-compatible release, and install it.',
+        status: 'available',
     },
     {
         icon: CollectionIcon,
         name: 'Version Changer',
         game: 'minecraft',
-        description: 'Easily change the version of your servers with a single click.',
+        description:
+            'Eggs that expose a version variable can be changed from Startup. Petal does not replace server binaries or run reinstall scripts.',
+        status: 'partial',
     },
     {
         icon: PhotographIcon,
         name: 'Icon Changer',
         game: 'minecraft',
-        description: 'Easily change the icons of your servers with a single click.',
+        description: 'Upload a trusted 64×64 PNG as server-icon.png from the per-server Addons tool.',
+        status: 'available',
     },
     {
         icon: BeakerIcon,
         name: 'Mods Installer',
         game: 'minecraft',
-        description: 'Easily install mods for your servers with a single click.',
+        description: 'Search Modrinth for compatible Minecraft mods and install a selected release.',
+        status: 'available',
     },
     {
         icon: MapIcon,
         name: 'World Installer',
         game: 'minecraft',
-        description: 'Easily install worlds for your servers with a single click.',
+        description: 'Upload a trusted world archive, then extract and configure it in the File Manager.',
+        status: 'available',
     },
     {
         icon: BeakerIcon,
         name: 'Mods Installer',
         game: 'hytale',
-        description: 'Easily install mods for your servers with a single click.',
+        description: 'Upload a mod file from a direct HTTPS link to the server’s mods directory.',
+        status: 'available',
     },
     {
         icon: LibraryIcon,
         name: 'Prefabs Installer',
         game: 'hytale',
-        description: 'Easily install prefabs for your servers with a single click.',
+        description: 'Upload a prefab file from a direct HTTPS link to the server’s prefabs directory.',
+        status: 'available',
     },
     {
         icon: GlobeAltIcon,
         name: 'Subdomain Manager',
         game: 'all',
-        description: 'Easily manage subdomains for your servers with a single click.',
+        description: 'Manage port allocations in Network. DNS records still need to be created with your DNS provider.',
+        status: 'partial',
     },
     {
         icon: ShieldExclamationIcon,
         name: 'Ratelimit Editor',
         game: 'all',
-        description: 'Easily manage ratelimits for your servers with a single click.',
+        description: 'Node and API rate limits are infrastructure settings and are not exposed to server users.',
+        status: 'unavailable',
     },
     {
         icon: DocumentTextIcon,
         name: 'Config Editor',
         game: 'all',
-        description: 'Easily edit the configuration files of your servers with a single click.',
+        description: 'Use the built-in File Manager or Code Editor to edit server configuration files.',
+        status: 'built-in',
     },
     {
         icon: AdjustmentsIcon,
         name: 'Startup Editor',
         game: 'all',
-        description: 'Easily edit the configuration files of your servers with a single click.',
+        description: 'Use the built-in Startup page to review and change permitted startup variables.',
+        status: 'built-in',
     },
     {
         icon: AdjustmentsIcon,
         name: 'Egg Changer',
         game: 'all',
-        description: 'Easily edit the configuration files of your servers with a single click.',
+        description:
+            'Changing a server egg is a panel administrator operation and is not included in the client tools.',
+        status: 'unavailable',
     },
     {
         icon: CloudDownloadIcon,
         name: 'Egg Importer',
         game: 'all',
-        description: 'Easily import eggs for your panel with a single click.',
+        description:
+            'Egg imports change panel-wide server templates and are not included in the current Petal overlay.',
+        status: 'unavailable',
     },
     {
         icon: BanIcon,
         name: 'Auto Suspend',
         game: 'all',
-        description: 'Easily edit the configuration files of your servers with a single click.',
+        description:
+            'Automated suspension requires a configured billing or policy source and is not currently included.',
+        status: 'unavailable',
     },
     {
         icon: PuzzleIcon,
         name: 'FiveM Utils',
         game: 'fivem',
-        description: 'Easily manage your FiveM servers with these useful utilities.',
+        description:
+            'Upload a resource archive to the resources directory; extraction and server.cfg changes are manual.',
+        status: 'partial',
     },
     {
         icon: CollectionIcon,
         name: 'Artifact Changer',
         game: 'fivem',
-        description: 'Easily edit the configuration files of your servers with a single click.',
+        description:
+            'Upload an artifact archive for a manual update; Petal does not replace binaries or restart the server.',
+        status: 'partial',
     },
-];
+] satisfies {
+    icon: React.ComponentType<{ className?: string }>;
+    name: string;
+    game: string;
+    description: string;
+    status: AddonStatus;
+}[];
+
+const STATUS_LABELS: Record<AddonStatus, string> = {
+    available: 'Available',
+    partial: 'Manual steps',
+    unavailable: 'Not available',
+    'built-in': 'Built in',
+};
+
+const STATUS_COLORS: Record<AddonStatus, 'success' | 'warning' | 'danger' | 'info'> = {
+    available: 'success',
+    partial: 'warning',
+    unavailable: 'danger',
+    'built-in': 'info',
+};
 
 export default () => {
     const [search, setSearch] = useState('');
 
     return (
-        <EditorWrapper title='Addons Configuration'>
+        <EditorWrapper title='Addons & Features'>
             <div className='px-6 space-y-4'>
+                <p className='text-sm text-gray-200'>
+                    Available tools are built for Petal and are not copied from third-party theme source. Use the
+                    per-server Plugins page for package downloads; infrastructure-level features are clearly marked
+                    when they are not available.
+                </p>
                 <div>
                     <Label htmlFor='search'>Search for addons</Label>
                     <Input
@@ -148,18 +195,21 @@ export default () => {
                                     {addon.icon && <addon.icon className='w-5 h-5 text-gray-300' />}
                                     <h3 className='text-lg font-medium text-gray-100'>{addon.name}</h3>
                                 </div>
-                                <Badge className='text-sm' color='primary'>
-                                    Petal feature
+                                <Badge className='text-sm' color={STATUS_COLORS[addon.status]}>
+                                    {STATUS_LABELS[addon.status]}
                                 </Badge>
                             </div>
                             <p>{addon.description}</p>
                         </div>
                         <div className='flex items-center justify-between px-4 py-3'>
                             <span className='py-1 px-2 rounded bg-gray-500 capitalize text-sm'>{addon.game}</span>
-                            <Button.Text size={Button.Sizes.Small} disabled>
-                                <CogIcon className='w-4 h-4 mr-2' />
-                                Catalog entry
-                            </Button.Text>
+                            <span className='text-xs text-gray-300'>
+                                {addon.status === 'available' || addon.status === 'partial'
+                                    ? 'Open a server to use this tool'
+                                    : addon.status === 'built-in'
+                                    ? 'Available in server navigation'
+                                    : 'Requires infrastructure or admin support'}
+                            </span>
                         </div>
                     </div>
                 ))}

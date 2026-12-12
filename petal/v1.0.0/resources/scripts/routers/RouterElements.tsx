@@ -14,6 +14,7 @@ import Can from '@/components/elements/Can';
 import { LinkCategory, LinkItem } from '@/api/admin/Link';
 import { useTranslation } from 'react-i18next';
 import { StarIcon } from '@heroicons/react/solid';
+import { PuzzleIcon } from '@heroicons/react/outline';
 
 const shouldDisplayRoute = (route: any, nestId?: number, eggId?: number): boolean => {
     const hasNestMatch = route.nestIds?.includes(nestId ?? 0) || route.nestId === nestId;
@@ -152,13 +153,23 @@ const Category = (props: LinkCategory) => {
 };
 
 export const Navigation = () => {
+    const { t } = useTranslation('petal/navigation');
     const links = useStoreState((state: ApplicationStore) => state.settings.data?.petal?.links ?? {});
+    const buildPath = usePathBuilder();
 
     return (
         <React.Fragment>
             {Object.values(links).map((category, index) => (
                 <Category key={index} {...category} />
             ))}
+            <Can action={'file.create'}>
+                <NavLink to={buildPath('/addons', true)} className='routers_link'>
+                    <div className='routers_link_icon'>
+                        <PuzzleIcon className='h-5 w-5' />
+                    </div>
+                    <span className='routers_link_title'>{t('plugins')}</span>
+                </NavLink>
+            </Can>
         </React.Fragment>
     );
 };

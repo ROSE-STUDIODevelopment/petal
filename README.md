@@ -29,11 +29,13 @@ Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. I
 | Appearance | Fifteen built-in presets, custom presets, live token overrides, background image, login layouts, radius and glass settings |
 | Admin | Theme Studio and Petal configuration sections for styling, colors, navigation, announcements, widgets, social links, mail and advanced options |
 | Dashboard | Server organization, card/table presentation, filtering, favorites/folders, ordering and quick actions |
-| Server pages | Console enhancements, resource views, file tools, databases, backups, schedules, startup variables and subuser tools |
+| Server pages | Console enhancements, resource views, file tools, databases, backups, schedules, startup variables, subuser tools and a server add-on installer |
 | Operations | Interactive manager, install/update/repair/diagnostics, preset switching, settings export/import and reset |
 | Compatibility | Petal frontend resources do not require Blueprint imports or Blueprint's dashboard Blade view |
 
 The exact set of controls displayed depends on the target panel version, permissions, installed dependencies and enabled Petal settings.
+
+The per-server **Plugins** page can search Modrinth for Minecraft plugins and mods, filter releases by loader and game version, and install selected files. Its direct-download installer supports trusted HTTPS files for world archives, server icons, Hytale mods and prefabs, and FiveM resources or artifact archives. Archives are uploaded as-is; they are not extracted or activated automatically. DNS management, node rate limits, egg changes/imports, automated suspension, and automatic server-software replacement require infrastructure or administrator integrations that Petal does not currently provide.
 
 ## Release layout
 

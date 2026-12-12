@@ -161,10 +161,17 @@ export default ({
     onContentChange,
 }: Props) => {
     const [editor, setEditor] = useState<CodeMirror.Editor>();
+    const editorRef = React.useRef<CodeMirror.Editor>();
     const lastFilename = React.useRef<string | undefined>(undefined);
 
     const ref = useCallback((node) => {
-        if (!node) return;
+        if (!node) {
+            editorRef.current?.toTextArea();
+            editorRef.current = undefined;
+            lastFilename.current = undefined;
+            return;
+        }
+        if (editorRef.current) return;
 
         const e = CodeMirror.fromTextArea(node, {
             mode: 'text/plain',
@@ -192,6 +199,7 @@ export default ({
             gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
         });
 
+        editorRef.current = e;
         setEditor(e);
     }, []);
 

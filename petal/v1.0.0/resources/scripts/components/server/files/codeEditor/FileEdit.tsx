@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/elements/button/index';
 import Select from '@/components/elements/Select';
 import modes from '@/modes';
@@ -24,7 +24,7 @@ interface FileEditProps {
     openFiles: OpenFile[];
     activeFileIndex: number;
     onContentChange: (index: number, content: string) => void;
-    onSave: (index: number) => void;
+    onSave: (path: string, savedContent: string) => void;
     onModeChange: (index: number, mode: string) => void;
 }
 
@@ -35,6 +35,7 @@ export default function FileEdit({ openFiles, activeFileIndex, onContentChange, 
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
     const { addError } = useFlash();
     const [loading, setLoading] = useState(false);
+    const savingRef = useRef(false);
     const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 
     let fetchFileContent: null | (() => Promise<string>) = null;
@@ -80,17 +81,19 @@ export default function FileEdit({ openFiles, activeFileIndex, onContentChange, 
     }
 
     const handleSave = async () => {
-        if (!fetchFileContent) return;
+        if (!fetchFileContent || savingRef.current) return;
 
+        savingRef.current = true;
         setLoading(true);
         try {
             const content = await fetchFileContent();
             await saveFileContents(uuid, activeFile.path, content);
-            onSave(activeFileIndex);
+            onSave(activeFile.path, content);
         } catch (error) {
             console.error('Failed to save file:', error);
             addError({ message: httpErrorToHuman(error), key: 'file-editor' });
         } finally {
+            savingRef.current = false;
             setLoading(false);
         }
     };

@@ -233,10 +233,16 @@ export default function CodeEditorContainer() {
         );
     }, []);
 
-    const handleSave = useCallback((index: number) => {
+    const handleSave = useCallback((path: string, savedContent: string) => {
         setOpenFiles((prev) =>
             prev.map((file, i) =>
-                i === index ? { ...file, originalContent: file.currentContent, isDirty: false } : file
+                file.path === path
+                    ? {
+                          ...file,
+                          originalContent: savedContent,
+                          isDirty: file.currentContent !== savedContent,
+                      }
+                    : file
             )
         );
     }, []);
