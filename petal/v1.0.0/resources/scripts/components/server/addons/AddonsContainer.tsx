@@ -5,26 +5,7 @@ import Spinner from '@/components/elements/Spinner';
 import { PuzzleIcon, CheckCircleIcon } from '@heroicons/react/outline';
 import { ServerContext } from '@/state/server';
 import { getServerAddons, ServerAddon } from '@/api/server/addons';
-
-const routes: Record<string, string> = {
-    'plugin-installer': '/addons/plugins',
-    'mod-installer': '/addons/mods',
-    'modpack-installer': '/addons/modpacks',
-    'datapack-installer': '/addons/datapacks',
-    'file-downloader': '/addons/files',
-    'world-installer': '/addons/world',
-    'minecraft-icon': '/addons/minecraft-icon',
-    'hytale-mod': '/addons/hytale-mod',
-    'hytale-prefab': '/addons/hytale-prefab',
-    'fivem-resource': '/addons/fivem-resource',
-    'fivem-artifact': '/addons/fivem-artifact',
-    'dayz-mod': '/addons/dayz-mod',
-    'rust-plugin': '/addons/rust-plugin',
-    'palworld-mod': '/addons/palworld-mod',
-    'version-switcher': '/addons/version-switcher',
-    'egg-switcher': '/addons/egg-switcher',
-    'server-duplicator': '/addons/server-duplicator',
-};
+import { addonLinks } from '@/routers/addonLinks';
 
 export default function AddonsContainer() {
     const serverId = ServerContext.useStoreState((state) => state.server.data!.id);
@@ -54,22 +35,27 @@ export default function AddonsContainer() {
                 </div>
             ) : (
                 <div className='grid gap-4 p-6 md:grid-cols-2 xl:grid-cols-3'>
-                    {addons.map((addon) => (
-                        <Link
-                            key={addon.id}
-                            to={`/server/${serverId}${routes[addon.id] || '/addons'}`}
-                            className='rounded-box border border-gray-500 bg-gray-700 p-5 transition hover:border-petal'
-                        >
-                            <div className='flex items-start justify-between gap-3'>
-                                <PuzzleIcon className='h-6 w-6 text-petal' />
-                                <span className='inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-1 text-xs text-green-300'>
-                                    <CheckCircleIcon className='h-4 w-4' /> Enabled
-                                </span>
-                            </div>
-                            <h2 className='mt-4 text-lg font-semibold text-gray-50'>{addon.name}</h2>
-                            <p className='mt-2 text-sm text-gray-300'>{addon.description}</p>
-                        </Link>
-                    ))}
+                    {addons.map((addon) => {
+                        const link = addonLinks.find((item) => item.id === addon.id);
+                        if (!link) return null;
+
+                        return (
+                            <Link
+                                key={addon.id}
+                                to={`/server/${serverId}${link.path}`}
+                                className='rounded-box border border-gray-500 bg-gray-700 p-5 transition hover:border-petal'
+                            >
+                                <div className='flex items-start justify-between gap-3'>
+                                    <PuzzleIcon className='h-6 w-6 text-petal' />
+                                    <span className='inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-1 text-xs text-green-300'>
+                                        <CheckCircleIcon className='h-4 w-4' /> Enabled
+                                    </span>
+                                </div>
+                                <h2 className='mt-4 text-lg font-semibold text-gray-50'>{addon.name}</h2>
+                                <p className='mt-2 text-sm text-gray-300'>{addon.description}</p>
+                            </Link>
+                        );
+                    })}
                 </div>
             )}
         </ServerContentBlock>

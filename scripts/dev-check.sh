@@ -146,6 +146,39 @@ else
     fail 'A frontend translation call has no English fallback'
 fi
 
+if php -r '
+$registry = file_get_contents("petal/v1.0.0/app/Services/Petal/AddonRegistry.php");
+$registry = substr($registry, 0, strpos($registry, "public function catalog"));
+$links = file_get_contents("petal/v1.0.0/resources/scripts/routers/addonLinks.ts");
+$serverRoutes = file_get_contents("petal/v1.0.0/resources/scripts/routers/routes.ts");
+preg_match_all("/^\s*\x27([^\x27]+)\x27\s*=>\s*\[/m", $registry, $registryMatches);
+preg_match_all("/\{\s*id:\s*\x27([^\x27]+)\x27/", $links, $linkMatches);
+preg_match_all("/path:\s*\x27([^\x27]+)\x27/", $serverRoutes, $routeMatches);
+$registered = array_values(array_unique($registryMatches[1]));
+$sidebar = array_values(array_unique($linkMatches[1]));
+$declaredRoutes = array_values(array_unique($routeMatches[1]));
+preg_match_all("/path:\s*\x27([^\x27]+)\x27/", $links, $sidebarPathMatches);
+$sidebarPaths = array_values(array_unique($sidebarPathMatches[1]));
+sort($registered);
+sort($sidebar);
+sort($declaredRoutes);
+sort($sidebarPaths);
+if ($registered !== $sidebar || array_diff($sidebarPaths, $declaredRoutes) !== []) {
+    fwrite(STDERR, "Every registered addon must have a sidebar link and a matching server route.\n");
+    exit(1);
+}
+$routes = file_get_contents("petal/v1.0.0/routes/api-client.php");
+if (!str_contains($routes, "AddonMarketplaceController::class, \x27search\x27") ||
+    !str_contains($routes, "AddonMarketplaceController::class, \x27releases\x27")) {
+    fwrite(STDERR, "Marketplace search and release routes are not registered.\n");
+    exit(1);
+}
+'; then
+    pass 'Addon registry, sidebar routes, and marketplace API routes match'
+else
+    fail 'Addon routing is incomplete or inconsistent'
+fi
+
 if cmp -s config/petalTheme.php petal/v1.0.0/config/petalTheme.php; then
     pass 'Root and release Petal theme configs match'
 else

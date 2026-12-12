@@ -28,6 +28,7 @@ const DatapackDownloaderContainer = lazy(() => import('@/components/server/addon
 const FileDownloaderContainer = lazy(() => import('@/components/server/addons/FileDownloaderContainer'));
 const WorldInstallerContainer = lazy(() => import('@/components/server/addons/WorldInstallerContainer'));
 const MinecraftIconContainer = lazy(() => import('@/components/server/addons/MinecraftIconContainer'));
+const ServerPropertiesContainer = lazy(() => import('@/components/server/addons/ServerPropertiesContainer'));
 const HytaleModContainer = lazy(() => import('@/components/server/addons/HytaleModContainer'));
 const HytalePrefabContainer = lazy(() => import('@/components/server/addons/HytalePrefabContainer'));
 const FiveMResourceContainer = lazy(() => import('@/components/server/addons/FiveMResourceContainer'));
@@ -245,6 +246,13 @@ export default {
             permission: 'file.create',
             name: undefined,
             component: MinecraftIconContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/server-properties',
+            permission: 'file.*',
+            name: undefined,
+            component: ServerPropertiesContainer,
             exact: true,
         },
         {

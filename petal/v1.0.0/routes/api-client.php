@@ -83,6 +83,8 @@ Route::group([
     Route::get('/activity', Client\Servers\ActivityLogController::class)->name('api:client:server.activity');
     Route::get('/subscription', Client\Servers\GetSubscriptionController::class)->name('api:client:server.subscription');
     Route::get('/addons', [Client\Servers\AddonController::class, 'index']);
+    Route::get('/addons/{addon}/marketplace/search', [Client\Servers\AddonMarketplaceController::class, 'search']);
+    Route::get('/addons/{addon}/marketplace/releases', [Client\Servers\AddonMarketplaceController::class, 'releases']);
     Route::get('/addons/{addon}', [Client\Servers\AddonController::class, 'show']);
     Route::get('/addons/version-switcher/variables', [Client\Servers\VersionSwitcherController::class, 'index']);
     Route::put('/addons/version-switcher/variables', [Client\Servers\VersionSwitcherController::class, 'update']);

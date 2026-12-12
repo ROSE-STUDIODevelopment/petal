@@ -23,6 +23,7 @@ return [
     'users' => 'Users',
     'startup' => 'Startup',
     'plugins' => 'Plugins',
+    'addons' => 'Addons',
     'properties' => 'Properties',
     'versions' => 'Versions',
     'subdomains' => 'Subdomains',

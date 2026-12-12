@@ -4,33 +4,21 @@ import ServerContentBlock from '@/components/elements/ServerContentBlock';
 import Spinner from '@/components/elements/Spinner';
 import { Button } from '@/components/elements/button';
 import { PuzzleIcon, TrashIcon } from '@heroicons/react/outline';
-import loadDirectory, { FileObject } from '@/api/server/files/loadDirectory';
+import loadDirectory from '@/api/server/files/loadDirectory';
 import pullFile from '@/api/server/files/pullFile';
 import deleteFiles from '@/api/server/files/deleteFiles';
 import getFileContents from '@/api/server/files/getFileContents';
 import saveFileContents from '@/api/server/files/saveFileContents';
 import useFlash from '@/plugins/useFlash';
-import { getServerAddon } from '@/api/server/addons';
+import {
+    getMarketplaceReleases,
+    getServerAddon,
+    MarketplaceProject,
+    MarketplaceRelease,
+    searchMarketplace,
+} from '@/api/server/addons';
 
 type ProjectType = 'plugin' | 'mod' | 'modpack' | 'datapack';
-
-interface Project {
-    project_id: string;
-    title: string;
-    description: string;
-    slug: string;
-    icon_url?: string;
-    downloads: number;
-    categories?: string[];
-    project_type: ProjectType;
-}
-
-interface Release {
-    id: string;
-    name: string;
-    version_number: string;
-    files: { filename: string; url: string; primary: boolean }[];
-}
 
 interface Props {
     addonId: string;
@@ -54,19 +42,70 @@ export default function MarketplaceContainer({ addonId, title, projectType, dire
     const [installing, setInstalling] = useState('');
     const [query, setQuery] = useState('');
     const [category, setCategory] = useState('');
-    const [projects, setProjects] = useState<Project[]>([]);
-    const [selected, setSelected] = useState<Project | null>(null);
-    const [versions, setVersions] = useState<Release[]>([]);
+    const [projects, setProjects] = useState<MarketplaceProject[]>([]);
+    const [selected, setSelected] = useState<MarketplaceProject | null>(null);
+    const [versions, setVersions] = useState<MarketplaceRelease[]>([]);
     const [installed, setInstalled] = useState<Record<string, string>>({});
 
-    const categoryOptions =
+    const categories: string[] =
         projectType === 'plugin'
-            ? ['', 'paper', 'spigot', 'bukkit', 'purpur', 'folia', 'velocity', 'bungeecord']
-            : projectType === 'mod'
-            ? ['', 'fabric', 'forge', 'neoforge', 'quilt']
+            ? [
+                  'adventure',
+                  'decoration',
+                  'economy',
+                  'game-mechanics',
+                  'library',
+                  'management',
+                  'minigame',
+                  'misc',
+                  'social',
+                  'storage',
+                  'technology',
+                  'transportation',
+                  'utility',
+                  'worldgen',
+              ]
             : projectType === 'modpack'
-            ? ['', 'fabric', 'forge', 'neoforge', 'quilt']
-            : ['', 'adventure', 'magic', 'utility', 'worldgen'];
+                ? [
+                      'adventure',
+                      'challenging',
+                      'combat',
+                      'exploration',
+                      'extra-large',
+                      'lightweight',
+                      'magic',
+                      'management',
+                      'medium',
+                      'minigame',
+                      'multiplayer',
+                      'optimization',
+                      'quests',
+                      'technology',
+                      'vanilla+',
+                      'worldgen',
+                  ]
+                : [
+                      'adventure',
+                      'combat',
+                      'decoration',
+                      'economy',
+                      'equipment',
+                      'food',
+                      'game-mechanics',
+                      'library',
+                      'magic',
+                      'management',
+                      'minigame',
+                      'misc',
+                      'mobs',
+                      'optimization',
+                      'social',
+                      'storage',
+                      'technology',
+                      'transportation',
+                      'utility',
+                      'worldgen',
+                  ];
 
     const manifestName =
         directory === '/' ? '/.petal-addon-manifest.json' : `${directory}/.petal-addon-manifest.json`;
@@ -110,31 +149,7 @@ export default function MarketplaceContainer({ addonId, title, projectType, dire
         setSelected(null);
         setVersions([]);
         try {
-            const facets: unknown[][] = [[`project_type:${projectType}`]];
-            if (category) facets.push([`categories:${category}`]);
-            const params = new URLSearchParams({
-                limit: '30',
-                index: query.trim() ? 'relevance' : 'downloads',
-                facets: JSON.stringify(facets),
-            });
-            if (query.trim()) params.set('query', query.trim());
-            const response = await fetch(`https://api.modrinth.com/v2/search?${params.toString()}`);
-            if (!response.ok) throw new Error(`Modrinth returned ${response.status}.`);
-            const payload: unknown = await response.json();
-            if (!isRecord(payload) || !Array.isArray(payload.hits)) {
-                throw new Error('Modrinth returned an invalid response.');
-            }
-            const found = payload.hits.filter(
-                (item): item is Project =>
-                    isRecord(item) &&
-                    typeof item.project_id === 'string' &&
-                    typeof item.title === 'string' &&
-                    typeof item.description === 'string' &&
-                    typeof item.slug === 'string' &&
-                    typeof item.downloads === 'number' &&
-                    (item.project_type === projectType)
-            );
-            setProjects(found);
+            setProjects(await searchMarketplace(uuid, addonId, query, category));
         } catch (reason) {
             setProjects([]);
             addError({
@@ -157,32 +172,12 @@ export default function MarketplaceContainer({ addonId, title, projectType, dire
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [uuid, addonId]);
 
-    const loadVersions = async (project: Project) => {
+    const loadVersions = async (project: MarketplaceProject) => {
         setSelected(project);
         setVersions([]);
         setLoading(true);
         try {
-            const params = new URLSearchParams();
-            if (category && projectType !== 'datapack') {
-                params.set('loaders', JSON.stringify([category]));
-            }
-            const response = await fetch(
-                `https://api.modrinth.com/v2/project/${encodeURIComponent(project.project_id)}/version${
-                    params.toString() ? `?${params.toString()}` : ''
-                }`
-            );
-            if (!response.ok) throw new Error(`Could not load releases (${response.status}).`);
-            const payload: unknown = await response.json();
-            if (!Array.isArray(payload)) throw new Error('Modrinth returned invalid release data.');
-            const releases = payload.filter(
-                (item): item is Release =>
-                    isRecord(item) &&
-                    typeof item.id === 'string' &&
-                    typeof item.name === 'string' &&
-                    typeof item.version_number === 'string' &&
-                    Array.isArray(item.files)
-            );
-            setVersions(releases);
+            setVersions(await getMarketplaceReleases(uuid, addonId, project.project_id));
         } catch (reason) {
             addError({
                 message: reason instanceof Error ? reason.message : 'Could not load releases.',
@@ -193,7 +188,7 @@ export default function MarketplaceContainer({ addonId, title, projectType, dire
         }
     };
 
-    const install = async (release: Release) => {
+    const install = async (release: MarketplaceRelease) => {
         if (!selected) return;
         const file = release.files.find((entry) => entry.primary) || release.files[0];
         if (!file) {
@@ -240,7 +235,7 @@ export default function MarketplaceContainer({ addonId, title, projectType, dire
         }
     };
 
-    const remove = async (project: Project) => {
+    const remove = async (project: MarketplaceProject) => {
         const filename = installed[project.project_id];
         if (!filename) return;
         if (!window.confirm(`Remove ${project.title} from ${directory}?`)) return;
@@ -292,9 +287,10 @@ export default function MarketplaceContainer({ addonId, title, projectType, dire
                             value={category}
                             onChange={(event) => setCategory(event.target.value)}
                         >
-                            {categoryOptions.map((value) => (
+                            <option value=''>All categories</option>
+                            {categories.map((value) => (
                                 <option key={value || 'all'} value={value}>
-                                    {value ? value : 'All categories'}
+                                    {value}
                                 </option>
                             ))}
                         </select>

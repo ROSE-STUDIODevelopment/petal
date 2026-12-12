@@ -15,6 +15,8 @@ import { LinkCategory, LinkItem } from '@/api/admin/Link';
 import { useTranslation } from 'react-i18next';
 import { StarIcon } from '@heroicons/react/solid';
 import { PuzzleIcon } from '@heroicons/react/outline';
+import { getServerAddons, ServerAddon } from '@/api/server/addons';
+import { addonLinks } from '@/routers/addonLinks';
 
 const shouldDisplayRoute = (route: any, nestId?: number, eggId?: number): boolean => {
     const hasNestMatch = route.nestIds?.includes(nestId ?? 0) || route.nestId === nestId;
@@ -155,21 +157,78 @@ const Category = (props: LinkCategory) => {
 export const Navigation = () => {
     const { t } = useTranslation('petal/navigation');
     const links = useStoreState((state: ApplicationStore) => state.settings.data?.petal?.links ?? {});
+    const uuid = ServerContext.useStoreState((state) => state.server.data?.uuid);
     const buildPath = usePathBuilder();
+    const [addons, setAddons] = React.useState<ServerAddon[]>([]);
+    const [addonsLoaded, setAddonsLoaded] = React.useState(false);
+
+    React.useEffect(() => {
+        if (!uuid) return;
+        let active = true;
+        setAddonsLoaded(false);
+        getServerAddons(uuid)
+            .then((available) => {
+                if (active) setAddons(available);
+            })
+            .catch((error) => {
+                if (active) {
+                    setAddons([]);
+                    console.error('Failed to load enabled server addons:', error);
+                }
+            })
+            .finally(() => {
+                if (active) setAddonsLoaded(true);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [uuid]);
+
+    const visibleAddons = addons
+        .map((addon) => {
+            const link = addonLinks.find((item) => item.id === addon.id);
+            return link ? { ...link, name: addon.name } : null;
+        })
+        .filter((addon): addon is NonNullable<typeof addon> => addon !== null);
 
     return (
         <React.Fragment>
             {Object.values(links).map((category, index) => (
                 <Category key={index} {...category} />
             ))}
-            <Can action={'file.create'}>
-                <NavLink to={buildPath('/addons', true)} className='routers_link'>
-                    <div className='routers_link_icon'>
-                        <PuzzleIcon className='h-5 w-5' />
-                    </div>
-                    <span className='routers_link_title'>{t('plugins')}</span>
-                </NavLink>
-            </Can>
+            {addonsLoaded && visibleAddons.length > 0 && (
+                <Can action={'file.create'}>
+                    <NavLink to={buildPath('/addons', true)} className='routers_link' exact>
+                        <div className='routers_link_icon'>
+                            <PuzzleIcon className='h-5 w-5' />
+                        </div>
+                        <span className='routers_link_title'>{t('addons')}</span>
+                    </NavLink>
+                    {Array.from(new Set(visibleAddons.map((addon) => addon.group))).map((group) => (
+                        <div key={group} className='routers_category-wrapper'>
+                            <span className='routers_category'>{group}</span>
+                            <div className='routers_links'>
+                                {visibleAddons
+                                    .filter((addon) => addon.group === group)
+                                    .map((addon) => (
+                                        <NavLink
+                                            key={addon.id}
+                                            to={buildPath(addon.path, true)}
+                                            className='routers_link'
+                                            exact
+                                        >
+                                            <div className='routers_link_icon'>
+                                                <PuzzleIcon className='h-5 w-5' />
+                                            </div>
+                                            <span className='routers_link_title'>{addon.name}</span>
+                                        </NavLink>
+                                    ))}
+                            </div>
+                        </div>
+                    ))}
+                </Can>
+            )}
         </React.Fragment>
     );
 };
@@ -180,6 +239,32 @@ export const ComponentLoader = () => {
     const dashboardPage = useStoreState((state: ApplicationStore) => state.settings.data?.petal?.advanced?.dashboardPage ?? true);
     const { nestId, eggId, tier } = useServerIds();
     const buildPath = usePathBuilder();
+    const uuid = ServerContext.useStoreState((state) => state.server.data?.uuid);
+    const [enabledAddonIds, setEnabledAddonIds] = React.useState<Set<string>>(new Set());
+    const [addonsLoaded, setAddonsLoaded] = React.useState(false);
+
+    React.useEffect(() => {
+        if (!uuid) return;
+        let active = true;
+        setAddonsLoaded(false);
+        getServerAddons(uuid)
+            .then((addons) => {
+                if (active) setEnabledAddonIds(new Set(addons.map((addon) => addon.id)));
+            })
+            .catch((error) => {
+                if (active) {
+                    setEnabledAddonIds(new Set());
+                    console.error('Failed to load enabled server addons:', error);
+                }
+            })
+            .finally(() => {
+                if (active) setAddonsLoaded(true);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [uuid]);
 
     const canShowWithTier = (routePath: string): boolean => {
         const link = Object.values(links ?? {})
@@ -199,6 +284,21 @@ export const ComponentLoader = () => {
                 {routes.server.map((route) => {
                     if (!shouldDisplayRoute(route, nestId, eggId)) return null;
                     if (route.path === '/' && !dashboardPage) return null;
+                    const addon = addonLinks.find((item) => item.path === route.path);
+                    if (route.path === '/addons' && (!addonsLoaded || enabledAddonIds.size === 0)) {
+                        return addonsLoaded ? null : (
+                            <Route key={route.path} path={buildPath(route.path)} exact>
+                                <Spinner centered />
+                            </Route>
+                        );
+                    }
+                    if (addon && (!addonsLoaded || !enabledAddonIds.has(addon.id))) {
+                        return addonsLoaded ? null : (
+                            <Route key={route.path} path={buildPath(route.path)} exact>
+                                <Spinner centered />
+                            </Route>
+                        );
+                    }
 
                     const path = getAdjustedPath(route.path, !dashboardPage);
                     const Component = route.component;

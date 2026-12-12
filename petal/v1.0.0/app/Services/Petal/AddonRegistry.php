@@ -45,6 +45,11 @@ class AddonRegistry
             'description' => 'Download a trusted PNG server icon to the server root as server-icon.png.',
             'kind' => 'minecraft-icon',
         ],
+        'server-properties' => [
+            'name' => 'Server Properties',
+            'description' => 'View and edit the Minecraft server.properties file.',
+            'kind' => 'minecraft-server-properties',
+        ],
         'hytale-mod' => [
             'name' => 'Hytale Mod Downloader',
             'description' => 'Download a trusted Hytale mod file to the configured mods directory.',
