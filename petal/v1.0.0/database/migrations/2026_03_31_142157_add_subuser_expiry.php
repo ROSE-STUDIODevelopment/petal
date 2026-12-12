@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -11,7 +10,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('subusers', function (Blueprint $table) {
+        Schema::table('subusers', function ($table) {
             $table->timestamp('expires_at')->nullable()->after('permissions');
         });
     }
@@ -21,7 +20,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('subusers', function (Blueprint $table) {
+        Schema::table('subusers', function ($table) {
             $table->dropColumn('expires_at');
         });
     }

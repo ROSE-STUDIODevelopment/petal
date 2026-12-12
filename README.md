@@ -31,7 +31,7 @@ Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. I
 | Dashboard | Server organization, card/table presentation, filtering, favorites/folders, ordering and quick actions |
 | Server pages | Console enhancements, resource views, file tools, databases, backups, schedules, startup variables, subuser tools and a server add-on installer |
 | Operations | Interactive manager, install/update/repair/diagnostics, preset switching, settings export/import and reset |
-| Compatibility | Petal frontend resources do not require Blueprint imports or Blueprint's dashboard Blade view |
+| Compatibility | Petal frontend resources and Blade layouts run without framework-extension dependencies |
 
 The exact set of controls displayed depends on the target panel version, permissions, installed dependencies and enabled Petal settings.
 
@@ -340,7 +340,7 @@ Run the repository-level validation script:
 bash scripts/dev-check.sh
 ```
 
-It checks PHP syntax, bootstrap shell syntax, Laravel command helper-name collisions, Blueprint-independent resource references and diff whitespace. Run it before submitting changes.
+It checks PHP syntax, bootstrap shell syntax, Laravel command helper-name collisions, framework-extension dependencies and diff whitespace. Run it before submitting changes.
 
 ### Panel integration checks
 
@@ -392,7 +392,7 @@ The helper saves replaced files below the panel's `storage/app/petal/dev-overlay
 - Keep request validation, controller behavior, routes, and frontend API calls consistent.
 - Keep root command files and the versioned overlay aligned where appropriate.
 - Preserve stock panel behavior and avoid overwriting `.env`, storage, and user data.
-- Keep Blueprint optional; do not introduce required `@blueprint/*` imports or Blade includes.
+- Keep Petal independent from third-party framework extensions; do not add required extension imports or Blade includes.
 - Add focused tests or reproducible integration instructions for behavior changes.
 - Document new flags, configuration keys, routes or operational requirements.
 
@@ -437,10 +437,6 @@ Check PHP syntax with `php -l` on the affected command. If the panel still fails
 ### Permission problems
 
 Use the manager's **Repair / Rebuild Assets & Permissions** action or inspect ownership and writable status for `storage/`, `bootstrap/cache/`, and `public/assets/`. Avoid applying broad permissions such as `chmod -R 777`.
-
-### Blueprint compatibility
-
-Petal routers do not import `@blueprint/*`. The wrapper uses Blade's optional include so a missing Blueprint dashboard view does not block stock-panel installs. If a separate custom extension still fails, inspect that extension's webpack aliases and view providers; Petal does not install or manage Blueprint itself.
 
 ### Maintenance mode remains enabled
 

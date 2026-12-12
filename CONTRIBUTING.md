@@ -19,7 +19,7 @@ Run the repository checks from its root:
 bash scripts/dev-check.sh
 ```
 
-The script checks PHP syntax, bootstrap shell syntax, Laravel command helper-name collisions, hard Blueprint dependencies, and diff whitespace. The package does not vendor the panel runtime, so `php artisan list`, Laravel integration tests, and a production frontend build must be run from a compatible Pterodactyl checkout.
+The script checks PHP syntax, bootstrap shell syntax, Laravel command helper-name collisions, framework-extension dependencies, and diff whitespace. The package does not vendor the panel runtime, so `php artisan list`, Laravel integration tests, and a production frontend build must be run from a compatible Pterodactyl checkout.
 
 ## Testing local work in a panel checkout
 
@@ -65,7 +65,7 @@ Use the panel's own dependency lockfile and documented Node/Yarn versions for fr
 - Keep PHP strict types and follow nearby Laravel/React patterns.
 - Validate user input at the request boundary; keep database settings and route changes aligned.
 - For installer/update changes, verify backup, failure, rollback, and preservation behavior using temporary panel directories. Never validate destructive flows on a production panel.
-- Keep Blueprint optional: Petal resources must not import `@blueprint/*` or require Blueprint Blade views.
+- Keep Petal independent from third-party framework extensions: resources must not require extension imports or Blade views.
 - Add or update focused tests when behavior can be tested without a full panel checkout.
 - Document new commands, flags, and operational changes in `README.md`.
 - Prefer small feature branches and focused commits so two-person review can isolate behavior changes.

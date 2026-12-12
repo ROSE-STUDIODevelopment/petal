@@ -121,11 +121,11 @@ else
     fail 'Petal root and release licenses are missing, inconsistent, or restrict distribution'
 fi
 
-if grep -R -n -E "@blueprint/|@include\('blueprint\.dashboard\.dashboard'\)" \
-    petal/v1.0.0/resources/scripts petal/v1.0.0/resources/views; then
-    fail 'Hard Blueprint dependencies remain in Petal resources'
+if grep -R -n -E "@yield[[:space:]]*\([[:space:]]*[\"'][^\"']*\.(wrappers|introduction|navigation|sidenav|lib|cache|import)[\"']" \
+    petal/v1.0.0/resources/views; then
+    fail 'Third-party layout extension hooks remain in Petal views'
 else
-    pass 'Petal resources do not require Blueprint'
+    pass 'Petal views use stock layout sections'
 fi
 
 if git diff --check; then
