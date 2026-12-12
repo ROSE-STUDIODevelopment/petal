@@ -138,16 +138,18 @@ export default () => {
                         onChange={(e) => setSearch(e.target.value)}
                     />
                 </div>
-                {Addons.filter((addon) => addon.name.toLowerCase().includes(search.toLowerCase())).map((addon) => (
-                    <div className='bg-gray-600 boxBorder rounded-box'>
+                {Addons.filter((addon) =>
+                    `${addon.name} ${addon.game} ${addon.description}`.toLowerCase().includes(search.toLowerCase())
+                ).map((addon) => (
+                    <div key={`${addon.game}-${addon.name}`} className='bg-gray-600 boxBorder rounded-box'>
                         <div className='px-4 py-3 border-b border-gray-500'>
                             <div className='flex items-center justify-between mb-2'>
                                 <div className='flex items-center gap-x-1'>
                                     {addon.icon && <addon.icon className='w-5 h-5 text-gray-300' />}
                                     <h3 className='text-lg font-medium text-gray-100'>{addon.name}</h3>
                                 </div>
-                                <Badge className='text-sm' color='danger'>
-                                    Disabled
+                                <Badge className='text-sm' color='primary'>
+                                    Petal feature
                                 </Badge>
                             </div>
                             <p>{addon.description}</p>
@@ -156,7 +158,7 @@ export default () => {
                             <span className='py-1 px-2 rounded bg-gray-500 capitalize text-sm'>{addon.game}</span>
                             <Button.Text size={Button.Sizes.Small} disabled>
                                 <CogIcon className='w-4 h-4 mr-2' />
-                                Settings
+                                Catalog entry
                             </Button.Text>
                         </div>
                     </div>

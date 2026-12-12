@@ -170,10 +170,10 @@ export default () => {
                         <LuShare2 />
                         <span>Social Links</span>
                     </Link>
-                    {/* <Link to='/admin/petal/addons'>
+                    <Link to='/admin/petal/addons'>
                         <LuPuzzle />
                         <span>Addons</span>
-                    </Link> */}
+                    </Link>
                     <Link to='/admin/petal/advanced'>
                         <LuCog />
                         <span>Advanced</span>

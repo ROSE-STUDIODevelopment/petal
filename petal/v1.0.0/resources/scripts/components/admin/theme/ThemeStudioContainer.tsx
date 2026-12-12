@@ -111,7 +111,7 @@ export default () => {
                 <Spinner size='large' centered />
             ) : (
                 <Formik<ThemeStudioSettings> initialValues={data} enableReinitialize onSubmit={save}>
-                    {({ values, isSubmitting, handleChange, setFieldValue, submitForm }) => {
+                    {({ values, isSubmitting, dirty, handleChange, setFieldValue, submitForm, resetForm }) => {
                         const applyPreset = (preset: string) => {
                             const tokens = values.presets[preset];
                             setCustomPresetName(values.custom_presets[preset]?.name || '');
@@ -472,6 +472,14 @@ export default () => {
                                 </BorderedBox>
 
                                 <div className='sticky bottom-0 z-20 mt-4 bg-gray-700 px-6 pb-5'>
+                                    {dirty && (
+                                        <Button.Text
+                                            className='mb-2 w-full'
+                                            onClick={() => resetForm({ values: data })}
+                                        >
+                                            Reset unsaved changes
+                                        </Button.Text>
+                                    )}
                                     <Button className='relative w-full' onClick={submitForm} disabled={isSubmitting}>
                                         Save Petal theme
                                         {isSubmitting && (

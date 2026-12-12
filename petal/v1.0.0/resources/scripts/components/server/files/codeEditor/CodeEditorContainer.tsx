@@ -2,8 +2,8 @@ import ServerContentBlock from '@/components/elements/ServerContentBlock';
 import Tooltip from '@/components/elements/tooltip/Tooltip';
 import { ServerContext } from '@/state/server';
 import { ChevronRightIcon, FolderOpenIcon } from '@heroicons/react/outline';
-import React, { useState, useCallback } from 'react';
-import { LuFile, LuFolderSearch, LuPlus, LuRefreshCcw, LuUpload, LuX } from 'react-icons/lu';
+import React, { useState, useCallback, useEffect } from 'react';
+import { LuFile, LuFolderSearch, LuPlus, LuRefreshCcw, LuSave, LuUpload, LuX } from 'react-icons/lu';
 import { NavLink } from 'react-router-dom';
 import LoadFiles from './LoadFiles';
 import FileEdit, { OpenFile } from './FileEdit';
@@ -16,6 +16,7 @@ import { httpErrorToHuman } from '@/api/http';
 import UploadDropdown from './actions/UploadDropdown';
 import CreateDropdown from './actions/CreateDropdown';
 import { useTranslation } from 'react-i18next';
+import saveFileContents from '@/api/server/files/saveFileContents';
 
 export interface EditorObject {
     key: string;
@@ -71,6 +72,53 @@ export default function CodeEditorContainer() {
     const [expandedPaths, setExpandedPaths] = useState<Set<string>>(new Set());
 
     const refreshFiles = useCallback(() => setRefreshKey((k) => k + 1), []);
+    const [savingAll, setSavingAll] = useState(false);
+    const handleSaveAll = useCallback(async () => {
+        const dirtyFiles = openFiles.filter((file) => file.isDirty);
+        if (dirtyFiles.length === 0) return;
+
+        setSavingAll(true);
+        try {
+            await Promise.all(
+                dirtyFiles.map((file) => saveFileContents(uuid, file.path, file.currentContent))
+            );
+            setOpenFiles((prev) =>
+                prev.map((file) =>
+                    file.isDirty
+                        ? { ...file, originalContent: file.currentContent, isDirty: false }
+                        : file
+                )
+            );
+        } catch (error) {
+            console.error('Failed to save all files:', error);
+            addError({ message: httpErrorToHuman(error), key: 'file-editor-save-all' });
+        } finally {
+            setSavingAll(false);
+        }
+    }, [openFiles, uuid, addError]);
+
+    useEffect(() => {
+        const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+            if (!openFiles.some((file) => file.isDirty)) return;
+            event.preventDefault();
+            event.returnValue = '';
+        };
+
+        window.addEventListener('beforeunload', warnBeforeLeaving);
+        return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+    }, [openFiles]);
+
+    useEffect(() => {
+        const saveAllShortcut = (event: KeyboardEvent) => {
+            if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 's') {
+                event.preventDefault();
+                void handleSaveAll();
+            }
+        };
+
+        window.addEventListener('keydown', saveAllShortcut);
+        return () => window.removeEventListener('keydown', saveAllShortcut);
+    }, [handleSaveAll]);
 
     const toggleExpand = useCallback((path: string) => {
         setExpandedPaths((prev) => {
@@ -120,6 +168,11 @@ export default function CodeEditorContainer() {
 
     const handleCloseFile = useCallback(
         (index: number) => {
+            const file = openFiles[index];
+            if (file?.isDirty && !window.confirm(`Close ${file.name}? You have unsaved changes.`)) {
+                return;
+            }
+
             setOpenFiles((prev) => prev.filter((_, i) => i !== index));
             if (activeFileIndex >= index && activeFileIndex > 0) {
                 setActiveFileIndex(activeFileIndex - 1);
@@ -127,8 +180,19 @@ export default function CodeEditorContainer() {
                 setActiveFileIndex(0);
             }
         },
-        [activeFileIndex, openFiles.length]
+        [activeFileIndex, openFiles]
     );
+
+    const handleCloseOthers = useCallback(() => {
+        const others = openFiles.filter((file, index) => index !== activeFileIndex);
+        if (others.some((file) => file.isDirty)) {
+            if (!window.confirm('Close other files? Some files have unsaved changes.')) {
+                return;
+            }
+        }
+
+        setOpenFiles((prev) => prev.filter((_, index) => index === activeFileIndex));
+    }, [activeFileIndex, openFiles]);
 
     const handleContentChange = useCallback((index: number, content: string) => {
         setOpenFiles((prev) =>
@@ -184,6 +248,27 @@ export default function CodeEditorContainer() {
                                     <LuRefreshCcw size={20} />
                                 </button>
                             </Tooltip>
+                            {openFiles.some((file) => file.isDirty) && (
+                                <Tooltip content='Save all open files (Ctrl/Cmd+Shift+S)'>
+                                    <button
+                                        onClick={() => void handleSaveAll()}
+                                        disabled={savingAll}
+                                        className='p-2 rounded hover:bg-gray-500 cursor-pointer duration-300 disabled:cursor-not-allowed disabled:opacity-50'
+                                    >
+                                        <LuSave size={20} />
+                                    </button>
+                                </Tooltip>
+                            )}
+                            {openFiles.length > 1 && (
+                                <Tooltip content='Close other tabs'>
+                                    <button
+                                        onClick={handleCloseOthers}
+                                        className='p-2 rounded hover:bg-gray-500 cursor-pointer duration-300'
+                                    >
+                                        <LuX size={20} />
+                                    </button>
+                                </Tooltip>
+                            )}
                             <UploadDropdown onRefresh={refreshFiles} />
                             <CreateDropdown onRefresh={refreshFiles} />
                             <Tooltip content={`${t('code-editor.browse-files')}`}>
@@ -221,6 +306,12 @@ export default function CodeEditorContainer() {
                                                 isActive ? 'bg-gray-700 !text-gray-50' : 'border-b hover:bg-gray-650'
                                             }`}
                                             onClick={() => setActiveFileIndex(index)}
+                                            onAuxClick={(event) => {
+                                                if (event.button === 1) {
+                                                    event.preventDefault();
+                                                    handleCloseFile(index);
+                                                }
+                                            }}
                                         >
                                             {isLoading ? (
                                                 <Spinner size={'small'} />

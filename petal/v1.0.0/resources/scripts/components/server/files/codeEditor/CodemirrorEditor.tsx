@@ -122,16 +122,17 @@ export interface Props {
 }
 
 const findModeByFilename = (filename: string) => {
+    const normalizedFilename = filename.toLowerCase();
     for (let i = 0; i < modes.length; i++) {
         const info = modes[i];
 
-        if (info.file && info.file.test(filename)) {
+        if (info.file && info.file.test(normalizedFilename)) {
             return info;
         }
     }
 
-    const dot = filename.lastIndexOf('.');
-    const ext = dot > -1 && filename.substring(dot + 1, filename.length);
+    const dot = normalizedFilename.lastIndexOf('.');
+    const ext = dot > -1 && normalizedFilename.substring(dot + 1, normalizedFilename.length);
 
     if (ext) {
         for (let i = 0; i < modes.length; i++) {
@@ -229,12 +230,15 @@ export default ({
             return;
         }
 
-        editor.addKeyMap({
+        const saveKeyMap = {
             'Ctrl-S': () => onContentSaved(),
             'Cmd-S': () => onContentSaved(),
-        });
+        };
+        editor.addKeyMap(saveKeyMap);
 
         fetchContent(() => Promise.resolve(editor.getValue()));
+
+        return () => editor.removeKeyMap(saveKeyMap);
     }, [editor, fetchContent, onContentSaved]);
 
     return (
