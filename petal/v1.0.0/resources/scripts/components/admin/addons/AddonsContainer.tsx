@@ -24,7 +24,13 @@ import classNames from 'classnames';
 
 type AddonStatus = 'available' | 'partial' | 'unavailable' | 'built-in';
 
-const Addons = [
+const Addons: {
+    icon: React.ComponentType<{ className?: string }>;
+    name: string;
+    game: string;
+    description: string;
+    status: AddonStatus;
+}[] = [
     {
         icon: DocumentDownloadIcon,
         name: 'Plugin Installer',
@@ -183,13 +189,7 @@ const Addons = [
             'Upload an artifact archive for a manual update; Petal does not replace binaries or restart the server.',
         status: 'partial',
     },
-] satisfies {
-    icon: React.ComponentType<{ className?: string }>;
-    name: string;
-    game: string;
-    description: string;
-    status: AddonStatus;
-}[];
+];
 
 const STATUS_LABELS: Record<AddonStatus, string> = {
     available: 'Available',
