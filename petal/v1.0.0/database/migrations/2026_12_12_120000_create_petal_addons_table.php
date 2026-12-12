@@ -38,6 +38,9 @@ return new class extends Migration
             'dayz-mod',
             'rust-plugin',
             'palworld-mod',
+            'version-switcher',
+            'egg-switcher',
+            'server-duplicator',
         ];
 
         foreach ($addons as $addon) {

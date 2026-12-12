@@ -35,6 +35,9 @@ const FiveMArtifactContainer = lazy(() => import('@/components/server/addons/Fiv
 const DayZModContainer = lazy(() => import('@/components/server/addons/DayZModContainer'));
 const RustPluginContainer = lazy(() => import('@/components/server/addons/RustPluginContainer'));
 const PalworldModContainer = lazy(() => import('@/components/server/addons/PalworldModContainer'));
+const VersionSwitcherContainer = lazy(() => import('@/components/server/addons/VersionSwitcherContainer'));
+const EggSwitcherContainer = lazy(() => import('@/components/server/addons/EggSwitcherContainer'));
+const ServerDuplicatorContainer = lazy(() => import('@/components/server/addons/ServerDuplicatorContainer'));
 
 /*
         ██╗██╗  ░██╗░░░░░░░██╗░█████╗░██████╗░███╗░░██╗  ██╗██╗
@@ -291,6 +294,27 @@ export default {
             permission: 'file.create',
             name: undefined,
             component: PalworldModContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/version-switcher',
+            permission: 'startup.*',
+            name: undefined,
+            component: VersionSwitcherContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/egg-switcher',
+            permission: 'startup.update',
+            name: undefined,
+            component: EggSwitcherContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/server-duplicator',
+            permission: null,
+            name: undefined,
+            component: ServerDuplicatorContainer,
             exact: true,
         },
         {

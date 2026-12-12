@@ -84,6 +84,11 @@ Route::group([
     Route::get('/subscription', Client\Servers\GetSubscriptionController::class)->name('api:client:server.subscription');
     Route::get('/addons', [Client\Servers\AddonController::class, 'index']);
     Route::get('/addons/{addon}', [Client\Servers\AddonController::class, 'show']);
+    Route::get('/addons/version-switcher/variables', [Client\Servers\VersionSwitcherController::class, 'index']);
+    Route::put('/addons/version-switcher/variables', [Client\Servers\VersionSwitcherController::class, 'update']);
+    Route::get('/addons/egg-switcher/eggs', [Client\Servers\EggSwitcherController::class, 'index']);
+    Route::put('/addons/egg-switcher/eggs', [Client\Servers\EggSwitcherController::class, 'update']);
+    Route::post('/addons/server-duplicator', [Client\Servers\ServerDuplicatorController::class, 'store']);
 
     Route::post('/command', [Client\Servers\CommandController::class, 'index']);
     Route::post('/power', [Client\Servers\PowerController::class, 'index']);

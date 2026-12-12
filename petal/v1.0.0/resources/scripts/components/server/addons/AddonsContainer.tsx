@@ -21,6 +21,9 @@ const routes: Record<string, string> = {
     'dayz-mod': '/addons/dayz-mod',
     'rust-plugin': '/addons/rust-plugin',
     'palworld-mod': '/addons/palworld-mod',
+    'version-switcher': '/addons/version-switcher',
+    'egg-switcher': '/addons/egg-switcher',
+    'server-duplicator': '/addons/server-duplicator',
 };
 
 export default function AddonsContainer() {

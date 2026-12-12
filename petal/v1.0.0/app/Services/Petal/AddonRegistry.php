@@ -80,6 +80,21 @@ class AddonRegistry
             'description' => 'Download a trusted Palworld mod file to the LogicMods directory.',
             'kind' => 'palworld-mod',
         ],
+        'version-switcher' => [
+            'name' => 'Egg Version Variables',
+            'description' => 'Update an editable server or game version variable through Pterodactyl startup controls.',
+            'kind' => 'version-switcher',
+        ],
+        'egg-switcher' => [
+            'name' => 'Egg Switcher',
+            'description' => 'Move this server to a compatible egg, with optional reinstall control.',
+            'kind' => 'egg-switcher',
+        ],
+        'server-duplicator' => [
+            'name' => 'Server Duplicator',
+            'description' => 'Create a new server with the same egg and resource limits using normal Pterodactyl provisioning.',
+            'kind' => 'server-duplicator',
+        ],
     ];
 
     public function catalog(): array
