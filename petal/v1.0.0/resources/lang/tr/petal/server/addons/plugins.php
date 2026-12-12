@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'Eklentiyi sil',
-        'deleted-succesfully' => 'Eklenti başarıyla silindi',
+        'deleted-successfully' => 'Eklenti başarıyla silindi',
         'are-you-sure' => 'Silmek istediğinizden emin misiniz',
         'continue' => 'Devam Et'
     ]

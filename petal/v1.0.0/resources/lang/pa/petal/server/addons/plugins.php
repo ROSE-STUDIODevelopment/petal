@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'ਪਲੱਗਇਨ ਮਿਟਾਓ',
-        'deleted-succesfully' => 'ਪਲੱਗਇਨ ਸਫਲਤਾਪੂਰਵਕ ਮਿਟਾਇਆ',
+        'deleted-successfully' => 'ਪਲੱਗਇਨ ਸਫਲਤਾਪੂਰਵਕ ਮਿਟਾਇਆ',
         'are-you-sure' => 'ਕੀ ਤੁਸੀਂ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ',
         'continue' => 'ਜਾਰੀ ਰੱਖੋ'
     ]

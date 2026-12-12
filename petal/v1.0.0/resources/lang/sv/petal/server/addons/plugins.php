@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'Ta bort tillägg',
-        'deleted-succesfully' => 'Tillägg borttaget framgångsrikt',
+        'deleted-successfully' => 'Tillägg borttaget framgångsrikt',
         'are-you-sure' => 'Är du säker på att du vill ta bort',
         'continue' => 'Fortsätt'
     ]

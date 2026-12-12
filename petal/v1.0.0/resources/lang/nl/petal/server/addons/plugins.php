@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'Plugin verwijderen',
-        'deleted-succesfully' => 'Plugin succesvol verwijderd',
+        'deleted-successfully' => 'Plugin succesvol verwijderd',
         'are-you-sure' => 'Weet je zeker dat je wilt verwijderen',
         'continue' => 'Doorgaan'
     ]

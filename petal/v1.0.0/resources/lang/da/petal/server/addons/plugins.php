@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'Slet plugin',
-        'deleted-succesfully' => 'Plugin slettet succesfuldt',
+        'deleted-successfully' => 'Plugin slettet succesfuldt',
         'are-you-sure' => 'Er du sikker på, at du vil slette',
         'continue' => 'Fortsæt'
     ]

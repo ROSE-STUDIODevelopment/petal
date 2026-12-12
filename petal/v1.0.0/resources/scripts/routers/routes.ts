@@ -21,6 +21,11 @@ import AccountSecurityContainer from '@/components/dashboard/account/AccountSecu
 const FileEditContainer = lazy(() => import('@/components/server/files/FileEditContainer'));
 const ScheduleEditContainer = lazy(() => import('@/components/server/schedules/ScheduleEditContainer'));
 const AddonsContainer = lazy(() => import('@/components/server/addons/AddonsContainer'));
+const PluginMarketplaceContainer = lazy(() => import('@/components/server/addons/PluginMarketplaceContainer'));
+const ModMarketplaceContainer = lazy(() => import('@/components/server/addons/ModMarketplaceContainer'));
+const ModpackDownloaderContainer = lazy(() => import('@/components/server/addons/ModpackDownloaderContainer'));
+const DatapackDownloaderContainer = lazy(() => import('@/components/server/addons/DatapackDownloaderContainer'));
+const FileDownloaderContainer = lazy(() => import('@/components/server/addons/FileDownloaderContainer'));
 
 /*
         ██╗██╗  ░██╗░░░░░░░██╗░█████╗░██████╗░███╗░░██╗  ██╗██╗
@@ -180,6 +185,41 @@ export default {
             permission: 'file.create',
             name: 'plugins',
             component: AddonsContainer,
+        },
+        {
+            path: '/addons/plugins',
+            permission: 'file.create',
+            name: undefined,
+            component: PluginMarketplaceContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/mods',
+            permission: 'file.create',
+            name: undefined,
+            component: ModMarketplaceContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/modpacks',
+            permission: 'file.create',
+            name: undefined,
+            component: ModpackDownloaderContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/datapacks',
+            permission: 'file.create',
+            name: undefined,
+            component: DatapackDownloaderContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/files',
+            permission: 'file.create',
+            name: undefined,
+            component: FileDownloaderContainer,
+            exact: true,
         },
         {
             path: '/databases',

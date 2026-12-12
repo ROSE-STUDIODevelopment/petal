@@ -82,6 +82,8 @@ Route::group([
     Route::get('/resources', Client\Servers\ResourceUtilizationController::class)->name('api:client:server.resources');
     Route::get('/activity', Client\Servers\ActivityLogController::class)->name('api:client:server.activity');
     Route::get('/subscription', Client\Servers\GetSubscriptionController::class)->name('api:client:server.subscription');
+    Route::get('/addons', [Client\Servers\AddonController::class, 'index']);
+    Route::get('/addons/{addon}', [Client\Servers\AddonController::class, 'show']);
 
     Route::post('/command', [Client\Servers\CommandController::class, 'index']);
     Route::post('/power', [Client\Servers\PowerController::class, 'index']);

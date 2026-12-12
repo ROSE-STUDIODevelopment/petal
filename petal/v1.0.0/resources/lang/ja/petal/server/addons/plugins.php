@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'プラグインを削除',
-        'deleted-succesfully' => 'プラグインが正常に削除されました',
+        'deleted-successfully' => 'プラグインが正常に削除されました',
         'are-you-sure' => '削除してもよろしいですか',
         'continue' => '続行'
     ]

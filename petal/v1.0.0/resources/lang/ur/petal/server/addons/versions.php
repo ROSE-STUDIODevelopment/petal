@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'سرور ری سیٹ کریں اور تمام فائلیں حذف کریں (دنیا، کنفیگ، پلگ ان وغیرہ)',
     'powered-by' => 'بنایا گیا',
     'install' => 'نصب کریں',
-    'succesfully-installed' => 'کامیابی سے نصب ہو گیا ہے'
+    'successfully-installed' => 'کامیابی سے نصب ہو گیا ہے'
 ];

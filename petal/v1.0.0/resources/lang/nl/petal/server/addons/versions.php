@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'De server resetten en alle bestanden verwijderen (werelden, configuraties, plugins enz.)',
     'powered-by' => 'Aangedreven door',
     'install' => 'Installeren',
-    'succesfully-installed' => 'is succesvol geïnstalleerd'
+    'successfully-installed' => 'is succesvol geïnstalleerd'
 ];

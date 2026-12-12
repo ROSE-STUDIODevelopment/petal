@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'Hapus plugin',
-        'deleted-succesfully' => 'Plugin berhasil dihapus',
+        'deleted-successfully' => 'Plugin berhasil dihapus',
         'are-you-sure' => 'Apakah Anda yakin ingin menghapus',
         'continue' => 'Lanjutkan'
     ]

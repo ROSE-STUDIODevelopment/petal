@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'Sunucuyu sıfırlayın ve tüm dosyaları silin (dünyalar, yapılandırmalar, eklentiler vb.)',
     'powered-by' => 'Destekleyen',
     'install' => 'Yükle',
-    'succesfully-installed' => 'başarıyla yüklendi'
+    'successfully-installed' => 'başarıyla yüklendi'
 ];

@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'Đặt lại máy chủ và xóa tất cả các tệp (thế giới, cấu hình, plugin, v.v.)',
     'powered-by' => 'Được cung cấp bởi',
     'install' => 'Cài đặt',
-    'succesfully-installed' => 'đã được cài đặt thành công'
+    'successfully-installed' => 'đã được cài đặt thành công'
 ];

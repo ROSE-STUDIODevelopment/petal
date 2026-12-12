@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'Redefinir o servidor e excluir todos os arquivos (mundos, configurações, plugins, etc.)',
     'powered-by' => 'Desenvolvido por',
     'install' => 'Instalar',
-    'succesfully-installed' => 'foi instalado com sucesso'
+    'successfully-installed' => 'foi instalado com sucesso'
 ];

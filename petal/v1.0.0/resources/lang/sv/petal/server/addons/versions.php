@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'Återställ servern och ta bort alla filer (världar, konfigurationer, tillägg osv.)',
     'powered-by' => 'Drivs av',
     'install' => 'Installera',
-    'succesfully-installed' => 'har installerats framgångsrikt'
+    'successfully-installed' => 'har installerats framgångsrikt'
 ];

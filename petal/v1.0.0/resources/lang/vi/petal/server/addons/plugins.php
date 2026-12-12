@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'Xóa plugin',
-        'deleted-succesfully' => 'Đã xóa plugin thành công',
+        'deleted-successfully' => 'Đã xóa plugin thành công',
         'are-you-sure' => 'Bạn có chắc chắn muốn xóa',
         'continue' => 'Tiếp tục'
     ]

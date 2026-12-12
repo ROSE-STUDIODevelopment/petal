@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'Smazat plugin',
-        'deleted-succesfully' => 'Plugin úspěšně smazán',
+        'deleted-successfully' => 'Plugin úspěšně smazán',
         'are-you-sure' => 'Opravdu chcete smazat',
         'continue' => 'Pokračovat'
     ]

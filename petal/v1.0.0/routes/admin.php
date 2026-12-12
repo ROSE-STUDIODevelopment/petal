@@ -62,6 +62,10 @@ Route::group(['prefix' => 'petal'], function () {
 
         Route::get('/preset', [Admin\Petal\PetalPresetController::class, 'index'])->name('admin.petal.preset');
         Route::post('/preset', [Admin\Petal\PetalPresetController::class, 'import'])->name('admin.petal.preset.import');
+
+        Route::get('/addons', [Admin\Petal\PetalAddonsController::class, 'index'])->name('admin.petal.addons');
+        Route::get('/addons/{addon}', [Admin\Petal\PetalAddonsController::class, 'show']);
+        Route::put('/addons/{addon}', [Admin\Petal\PetalAddonsController::class, 'update']);
     });
 
     // Render all non-API Petal editor routes in React.

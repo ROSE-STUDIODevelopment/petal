@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => '플러그인 삭제',
-        'deleted-succesfully' => '플러그인이 성공적으로 삭제되었습니다',
+        'deleted-successfully' => '플러그인이 성공적으로 삭제되었습니다',
         'are-you-sure' => '정말로 삭제하시겠습니까',
         'continue' => '계속'
     ]

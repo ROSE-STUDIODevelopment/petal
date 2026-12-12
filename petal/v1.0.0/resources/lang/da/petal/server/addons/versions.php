@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'Nulstil serveren og slet alle filer (verdener, konfigurationer, plugins osv.)',
     'powered-by' => 'Drevet af',
     'install' => 'Installer',
-    'succesfully-installed' => 'er blevet installeret succesfuldt'
+    'successfully-installed' => 'er blevet installeret succesfuldt'
 ];

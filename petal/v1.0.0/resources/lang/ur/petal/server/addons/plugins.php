@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'پلگ ان حذف کریں',
-        'deleted-succesfully' => 'پلگ ان کامیابی سے حذف ہو گیا',
+        'deleted-successfully' => 'پلگ ان کامیابی سے حذف ہو گیا',
         'are-you-sure' => 'کیا آپ واقعی حذف کرنا چاہتے ہیں',
         'continue' => 'جاری رکھیں'
     ]

@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'Сбросить сервер и удалить все файлы (миры, конфигурации, плагины и т.д.)',
     'powered-by' => 'Работает на',
     'install' => 'Установить',
-    'succesfully-installed' => 'успешно установлен'
+    'successfully-installed' => 'успешно установлен'
 ];

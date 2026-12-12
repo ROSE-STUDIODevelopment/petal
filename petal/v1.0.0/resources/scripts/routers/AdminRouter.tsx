@@ -31,6 +31,7 @@ import LayoutsContainer from '@/components/admin/layouts/LayoutsContainer';
 import ComponentsContainer from '@/components/admin/components/ComponentsContainer';
 import DashboardContainer from '@/components/admin/dashboard/DashboardContainer';
 import AddonsContainer from '@/components/admin/addons/AddonsContainer';
+import AddonDetailContainer from '@/components/admin/addons/AddonDetailContainer';
 import ColorsContainer from '@/components/admin/colors/ColorsContainer';
 import SeoContainer from '@/components/admin/seo/SeoContainer';
 import MailContainer from '@/components/admin/mail/MailContainer';
@@ -222,6 +223,9 @@ export default () => {
                                 </Route>
                                 <Route path={'/admin/petal/social'} exact>
                                     <SocialContainer />
+                                </Route>
+                                <Route path={'/admin/petal/addons/:addon'} exact>
+                                    <AddonDetailContainer />
                                 </Route>
                                 <Route path={'/admin/petal/addons'} exact>
                                     <AddonsContainer />

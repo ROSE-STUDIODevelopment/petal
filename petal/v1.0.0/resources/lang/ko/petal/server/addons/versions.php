@@ -10,5 +10,5 @@ return[
     'reset-your-server' => '서버를 초기화하고 모든 파일 삭제 (세계, 설정, 플러그인 등)',
     'powered-by' => '제공',
     'install' => '설치',
-    'succesfully-installed' => '가 성공적으로 설치되었습니다'
+    'successfully-installed' => '가 성공적으로 설치되었습니다'
 ];

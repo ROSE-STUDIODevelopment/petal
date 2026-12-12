@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'サーバーをリセットし、すべてのファイル（ワールド、設定、プラグインなど）を削除',
     'powered-by' => '提供元',
     'install' => 'インストール',
-    'succesfully-installed' => 'が正常にインストールされました'
+    'successfully-installed' => 'が正常にインストールされました'
 ];

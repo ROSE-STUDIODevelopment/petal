@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'Réinitialiser le serveur et supprimer tous les fichiers (mondes, configurations, extensions, etc.)',
     'powered-by' => 'Propulsé par',
     'install' => 'Installer',
-    'succesfully-installed' => 'a été installé avec succès'
+    'successfully-installed' => 'a été installé avec succès'
 ];

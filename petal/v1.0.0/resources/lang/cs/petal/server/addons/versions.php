@@ -10,5 +10,5 @@ return[
     'reset-your-server' => 'Resetovat server a smazat všechny soubory (světy, konfigurace, pluginy atd.)',
     'powered-by' => 'Poháněno',
     'install' => 'Nainstalovat',
-    'succesfully-installed' => 'bylo úspěšně nainstalováno'
+    'successfully-installed' => 'bylo úspěšně nainstalováno'
 ];

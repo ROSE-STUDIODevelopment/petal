@@ -27,7 +27,7 @@ return[
 
     'delete' => [
         'delete-plugin' => 'Excluir plugin',
-        'deleted-succesfully' => 'Plugin excluído com sucesso',
+        'deleted-successfully' => 'Plugin excluído com sucesso',
         'are-you-sure' => 'Tem certeza de que deseja excluir',
         'continue' => 'Continuar'
     ]

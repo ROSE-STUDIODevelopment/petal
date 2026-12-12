@@ -1,6 +1,6 @@
 <?php
 
-return[
+return [
     'plugins' => 'Plugins',
     'search-for-a-plugin' => 'Search for a plugin...',
     'installed-plugins' => 'Installed Plugins',
@@ -19,16 +19,16 @@ return[
 
     'install' => [
         'download-not-available' => 'Download not available',
-        'installed-successfully' => 'Plugin Installed successfully',
+        'installed-successfully' => 'Plugin installed successfully',
         'select-a-version' => 'Select a version',
         'select-version' => 'Select Version',
-        'install-plugin' => 'Install plugin'
+        'install-plugin' => 'Install plugin',
     ],
 
     'delete' => [
         'delete-plugin' => 'Delete plugin',
-        'deleted-succesfully' => 'Plugin Deleted succesfully',
+        'deleted-successfully' => 'Plugin deleted successfully',
         'are-you-sure' => 'Are you sure you want to delete',
-        'continue' => 'Continue'
-    ]
+        'continue' => 'Continue',
+    ],
 ];
