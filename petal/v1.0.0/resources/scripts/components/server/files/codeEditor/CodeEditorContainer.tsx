@@ -74,28 +74,59 @@ export default function CodeEditorContainer() {
     const refreshFiles = useCallback(() => setRefreshKey((k) => k + 1), []);
     const [savingAll, setSavingAll] = useState(false);
     const handleSaveAll = useCallback(async () => {
+        if (savingAll) return;
+
         const dirtyFiles = openFiles.filter((file) => file.isDirty);
         if (dirtyFiles.length === 0) return;
 
         setSavingAll(true);
         try {
-            await Promise.all(
-                dirtyFiles.map((file) => saveFileContents(uuid, file.path, file.currentContent))
+            const outcomes = await Promise.all(
+                dirtyFiles.map(async (file) => {
+                    try {
+                        await saveFileContents(uuid, file.path, file.currentContent);
+                        return { file, content: file.currentContent };
+                    } catch (error) {
+                        return { file, error };
+                    }
+                })
             );
+
             setOpenFiles((prev) =>
-                prev.map((file) =>
-                    file.isDirty
-                        ? { ...file, originalContent: file.currentContent, isDirty: false }
-                        : file
-                )
+                prev.map((file) => {
+                    const saved = outcomes.find(
+                        (outcome) => 'content' in outcome && outcome.file.path === file.path
+                    );
+                    if (!saved || !('content' in saved)) return file;
+
+                    return {
+                        ...file,
+                        originalContent: saved.content,
+                        isDirty: file.currentContent !== saved.content,
+                    };
+                })
             );
+
+            const failed = outcomes.filter(
+                (outcome): outcome is { file: OpenFile; error: unknown } => 'error' in outcome
+            );
+            if (failed.length > 0) {
+                const detail = httpErrorToHuman(failed[0].error);
+                addError({
+                    message:
+                        failed.length === 1
+                            ? detail
+                            : `${failed.length} files could not be saved. ${detail}`,
+                    key: 'file-editor-save-all',
+                });
+            }
         } catch (error) {
             console.error('Failed to save all files:', error);
             addError({ message: httpErrorToHuman(error), key: 'file-editor-save-all' });
         } finally {
             setSavingAll(false);
         }
-    }, [openFiles, uuid, addError]);
+    }, [openFiles, savingAll, uuid, addError]);
 
     useEffect(() => {
         const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
