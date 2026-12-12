@@ -9,16 +9,20 @@ import { Button } from '@/components/elements/button';
 import pullFile from '@/api/server/files/pullFile';
 import useFlash from '@/plugins/useFlash';
 
-type ProjectType = 'plugin' | 'mod';
+type ProjectType = 'plugin' | 'mod' | 'modpack';
 type InstallerTarget =
     | 'minecraft-plugin'
     | 'minecraft-mod'
+    | 'minecraft-modpack'
     | 'server-icon'
     | 'world'
     | 'hytale-mod'
     | 'hytale-prefab'
     | 'fivem-resource'
     | 'fivem-artifact'
+    | 'dayz-mod'
+    | 'rust-plugin'
+    | 'palworld-mod'
     | 'manual';
 
 interface ModrinthProject {
@@ -49,6 +53,11 @@ const INSTALL_TARGETS: Record<InstallerTarget, { label: string; directory: strin
         directory: '/mods',
         help: 'Mod files are usually installed in the server’s mods directory.',
     },
+    'minecraft-modpack': {
+        label: 'Minecraft modpack archive',
+        directory: '/',
+        help: 'Downloads a Modrinth .mrpack file only. Importing it still requires compatible loaders and manual setup.',
+    },
     'server-icon': {
         label: 'Minecraft server icon',
         directory: '/',
@@ -78,6 +87,21 @@ const INSTALL_TARGETS: Record<InstallerTarget, { label: string; directory: strin
         label: 'FiveM artifact archive',
         directory: '/',
         help: 'Upload an artifact archive to the server root. Stop the server and follow your host’s update process.',
+    },
+    'dayz-mod': {
+        label: 'DayZ mod archive',
+        directory: '/',
+        help: 'Download the archive, extract it, install any matching keys, and configure the server startup parameters manually.',
+    },
+    'rust-plugin': {
+        label: 'Rust plugin',
+        directory: '/oxide/plugins',
+        help: 'Requires an Oxide/uMod-enabled server. Check the plugin requirements and restart or reload it manually.',
+    },
+    'palworld-mod': {
+        label: 'Palworld mod file',
+        directory: '/Pal/Content/Paks/LogicMods',
+        help: 'Download the mod file, verify it matches your server version, and follow its installation instructions.',
     },
     manual: {
         label: 'Other server file',
@@ -151,7 +175,9 @@ const parseProjects = (payload: unknown): ModrinthProject[] => {
             typeof project.downloads === 'number' &&
             Number.isFinite(project.downloads) &&
             (typeof project.icon_url === 'string' || typeof project.icon_url === 'undefined') &&
-            (project.project_type === 'plugin' || project.project_type === 'mod')
+            (project.project_type === 'plugin' ||
+                project.project_type === 'mod' ||
+                project.project_type === 'modpack')
     );
 };
 
@@ -256,9 +282,10 @@ export default function AddonsContainer() {
         setVersionsLoading(true);
         const requestId = ++versionsRequest.current;
         try {
-            const params = new URLSearchParams({
-                loaders: JSON.stringify([loader]),
-            });
+            const params = new URLSearchParams();
+            if (projectType !== 'modpack') {
+                params.set('loaders', JSON.stringify([loader]));
+            }
             if (gameVersion.trim()) {
                 params.set('game_versions', JSON.stringify([gameVersion.trim()]));
             }
@@ -336,6 +363,10 @@ export default function AddonsContainer() {
             addError({ message: 'Select a release that contains a downloadable file.', key: 'server-addons' });
             return;
         }
+        if (projectType === 'modpack' && !file.filename.toLowerCase().endsWith('.mrpack')) {
+            addError({ message: 'The selected release does not contain a Modrinth modpack archive.', key: 'server-addons' });
+            return;
+        }
 
         setInstalling(true);
         try {
@@ -346,7 +377,7 @@ export default function AddonsContainer() {
             await installUrl(
                 parsed.toString(),
                 file.filename,
-                projectType === 'plugin' ? '/plugins' : '/mods'
+                projectType === 'plugin' ? '/plugins' : projectType === 'mod' ? '/mods' : '/'
             );
         } catch (error) {
             addError({
@@ -358,7 +389,7 @@ export default function AddonsContainer() {
         }
     };
 
-    const title = projectType === 'plugin' ? 'Plugin' : 'Mod';
+    const title = projectType === 'plugin' ? 'Plugin' : projectType === 'mod' ? 'Mod' : 'Modpack';
     const selectedTarget = INSTALL_TARGETS[target];
 
     return (
@@ -368,8 +399,9 @@ export default function AddonsContainer() {
                 <section className='rounded-box border border-gray-500 bg-gray-700 p-5'>
                     <h2 className='text-lg font-semibold text-gray-50'>Find Minecraft {title.toLowerCase()}s</h2>
                     <p className='mt-1 text-sm text-gray-300'>
-                        Search Modrinth, choose a compatible release, and download it to this server. Review projects
-                        before installing: plugins and mods run with server privileges.
+                        {projectType === 'modpack'
+                            ? 'Search Modrinth and download a .mrpack archive. Dependency installation and server configuration are not automatic.'
+                            : 'Search Modrinth, choose a compatible release, and download it to this server. Review projects before installing: plugins and mods run with server privileges.'}
                     </p>
                     <form onSubmit={searchProjects} className='mt-4 space-y-3'>
                         <label className='block text-sm text-gray-100' htmlFor='project-type'>
@@ -383,7 +415,13 @@ export default function AddonsContainer() {
                                 const nextType = event.target.value as ProjectType;
                                 setProjectType(nextType);
                                 setLoader(nextType === 'plugin' ? 'paper' : 'fabric');
-                                changeTarget(nextType === 'plugin' ? 'minecraft-plugin' : 'minecraft-mod');
+                                changeTarget(
+                                    nextType === 'plugin'
+                                        ? 'minecraft-plugin'
+                                        : nextType === 'mod'
+                                        ? 'minecraft-mod'
+                                        : 'minecraft-modpack'
+                                );
                                 searchRequest.current += 1;
                                 setSearching(false);
                                 setProjects([]);
@@ -397,6 +435,7 @@ export default function AddonsContainer() {
                         >
                             <option value='plugin'>Server plugin</option>
                             <option value='mod'>Minecraft mod</option>
+                            <option value='modpack'>Minecraft modpack</option>
                         </select>
                         <label className='block text-sm text-gray-100' htmlFor='modrinth-search'>
                             Search projects
@@ -468,29 +507,31 @@ export default function AddonsContainer() {
                         <div className='mt-4 space-y-3 border-t border-gray-500 pt-4'>
                             <h3 className='font-medium text-gray-50'>{selectedProject.title} releases</h3>
                             <div className='grid gap-3 sm:grid-cols-2'>
-                                <label className='block text-sm text-gray-200'>
-                                    Loader
-                                    <select
-                                        className={`${inputClass} mt-1`}
-                                        value={loader}
-                                        onChange={(event) => {
-                                            setLoader(event.target.value);
-                                            versionsRequest.current += 1;
-                                            setVersions([]);
-                                            setSelectedVersion('');
-                                            setVersionsLoading(false);
-                                        }}
-                                    >
-                                        {(projectType === 'plugin'
-                                            ? ['paper', 'purpur', 'spigot', 'velocity', 'bungeecord']
-                                            : ['fabric', 'forge', 'neoforge', 'quilt']
-                                        ).map((value) => (
-                                            <option key={value} value={value}>
-                                                {value}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </label>
+                                {projectType !== 'modpack' && (
+                                    <label className='block text-sm text-gray-200'>
+                                        Loader
+                                        <select
+                                            className={`${inputClass} mt-1`}
+                                            value={loader}
+                                            onChange={(event) => {
+                                                setLoader(event.target.value);
+                                                versionsRequest.current += 1;
+                                                setVersions([]);
+                                                setSelectedVersion('');
+                                                setVersionsLoading(false);
+                                            }}
+                                        >
+                                            {(projectType === 'plugin'
+                                                ? ['paper', 'purpur', 'spigot', 'velocity', 'bungeecord']
+                                                : ['fabric', 'forge', 'neoforge', 'quilt']
+                                            ).map((value) => (
+                                                <option key={value} value={value}>
+                                                    {value}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                )}
                                 <label className='block text-sm text-gray-200'>
                                     Game version (optional)
                                     <input
@@ -525,13 +566,19 @@ export default function AddonsContainer() {
                                         ))}
                                     </select>
                                     <Button onClick={() => void installModrinthVersion()} disabled={installing}>
-                                        {installing ? 'Installing...' : 'Install release'}
+                                        {installing
+                                            ? 'Downloading...'
+                                            : projectType === 'modpack'
+                                            ? 'Download modpack file'
+                                            : 'Install release'}
                                     </Button>
                                 </div>
                             )}
                             {!versionsLoading && versions.length === 0 && (
                                 <p className='text-sm text-gray-300'>
-                                    No compatible releases loaded. Check the loader and game version, then reload.
+                                    {projectType === 'modpack'
+                                        ? 'No releases loaded. Check the game version, then reload.'
+                                        : 'No compatible releases loaded. Check the loader and game version, then reload.'}
                                 </p>
                             )}
                         </div>
@@ -541,8 +588,9 @@ export default function AddonsContainer() {
                 <section className='rounded-box border border-gray-500 bg-gray-700 p-5'>
                     <h2 className='text-lg font-semibold text-gray-50'>Install a file from HTTPS</h2>
                     <p className='mt-1 text-sm text-gray-300'>
-                        Use a trusted direct download link for worlds, Hytale mods or prefabs, FiveM resources, and
-                        other server files. You can edit or remove the file later in the File Manager.
+                        Use a trusted direct download link for worlds, DayZ mods, Rust plugins, Palworld mods, Hytale
+                        mods or prefabs, FiveM resources, and other server files. You can edit or remove the file
+                        later in the File Manager.
                     </p>
                     <form onSubmit={(event) => void installManualFile(event)} className='mt-4 space-y-3'>
                         <label className='block text-sm text-gray-100' htmlFor='install-target'>

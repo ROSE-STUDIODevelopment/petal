@@ -55,6 +55,14 @@ const Addons = [
         status: 'available',
     },
     {
+        icon: CollectionIcon,
+        name: 'Modpack Installer',
+        game: 'minecraft',
+        description:
+            'Download a Modrinth .mrpack archive. Importing dependencies and configuring the server still require manual setup.',
+        status: 'partial',
+    },
+    {
         icon: MapIcon,
         name: 'World Installer',
         game: 'minecraft',
@@ -74,6 +82,30 @@ const Addons = [
         game: 'hytale',
         description: 'Upload a prefab file from a direct HTTPS link to the server’s prefabs directory.',
         status: 'available',
+    },
+    {
+        icon: BeakerIcon,
+        name: 'Mods Installer',
+        game: 'dayz',
+        description:
+            'Download a trusted mod archive. Extraction, key installation, and startup parameters must be configured manually.',
+        status: 'partial',
+    },
+    {
+        icon: PuzzleIcon,
+        name: 'Plugin Installer',
+        game: 'rust',
+        description:
+            'Download a trusted plugin to the Oxide/uMod plugins directory. The server must have a compatible plugin framework.',
+        status: 'partial',
+    },
+    {
+        icon: BeakerIcon,
+        name: 'Mods Installer',
+        game: 'palworld',
+        description:
+            'Download a trusted mod file to the LogicMods directory; version checks and any additional setup are manual.',
+        status: 'partial',
     },
     {
         icon: GlobeAltIcon,
