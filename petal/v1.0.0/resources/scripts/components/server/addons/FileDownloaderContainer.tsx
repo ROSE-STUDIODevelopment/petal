@@ -26,20 +26,36 @@ const isSafeFilename = (value: string): boolean =>
     value !== '..' &&
     !/[\\/\u0000-\u001f\u007f]/.test(value);
 
-export default function FileDownloaderContainer() {
+interface Props {
+    addonId?: string;
+    title?: string;
+    defaultDirectory?: string;
+    description?: string;
+    filenamePlaceholder?: string;
+    forcedFilename?: string;
+}
+
+export default function FileDownloaderContainer({
+    addonId = 'file-downloader',
+    title = 'Trusted File Downloader',
+    defaultDirectory = '/',
+    description = 'Download a trusted direct HTTPS file to a server directory. Files are downloaded as-is and are never extracted or executed automatically.',
+    filenamePlaceholder = 'file.zip',
+    forcedFilename,
+}: Props = {}) {
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
     const { addError, addFlash } = useFlash();
     const [available, setAvailable] = useState<boolean | null>(null);
     const [url, setUrl] = useState('');
-    const [directory, setDirectory] = useState('/');
+    const [directory, setDirectory] = useState(defaultDirectory);
     const [filename, setFilename] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
-        getServerAddon(uuid, 'file-downloader')
+        getServerAddon(uuid, addonId)
             .then(() => setAvailable(true))
             .catch(() => setAvailable(false));
-    }, [uuid]);
+    }, [uuid, addonId]);
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
@@ -49,7 +65,8 @@ export default function FileDownloaderContainer() {
             if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
                 throw new Error('Downloads must use HTTPS and cannot contain embedded credentials.');
             }
-            const safeName = filename.trim() || parsed.pathname.split('/').filter(Boolean).pop() || '';
+            const safeName =
+                forcedFilename || filename.trim() || parsed.pathname.split('/').filter(Boolean).pop() || '';
             if (!isSafeFilename(safeName)) {
                 throw new Error('Enter a safe filename without path separators.');
             }
@@ -78,7 +95,7 @@ export default function FileDownloaderContainer() {
     if (available === null) return <Spinner centered />;
     if (!available) {
         return (
-            <ServerContentBlock title='Trusted File Downloader' icon={CloudDownloadIcon} showFlashKey='server-addons'>
+            <ServerContentBlock title={title} icon={CloudDownloadIcon} showFlashKey='server-addons'>
                 <div className='m-6 rounded-box border border-dashed border-gray-500 p-8 text-center text-gray-300'>
                     This addon is disabled or incompatible with this server.
                 </div>
@@ -87,12 +104,9 @@ export default function FileDownloaderContainer() {
     }
 
     return (
-        <ServerContentBlock title='Trusted File Downloader' icon={CloudDownloadIcon} showFlashKey='server-addons'>
+        <ServerContentBlock title={title} icon={CloudDownloadIcon} showFlashKey='server-addons'>
             <form onSubmit={(event) => void submit(event)} className='m-6 max-w-2xl space-y-4'>
-                <p className='text-sm text-gray-300'>
-                    Download a trusted direct HTTPS file to a server directory. Files are downloaded as-is and are
-                    never extracted or executed automatically.
-                </p>
+                <p className='text-sm text-gray-300'>{description}</p>
                 <label className='block text-sm text-gray-200'>
                     Direct HTTPS URL
                     <input
@@ -111,7 +125,7 @@ export default function FileDownloaderContainer() {
                         className={`${inputClass} mt-1`}
                         value={filename}
                         onChange={(event) => setFilename(event.target.value)}
-                        placeholder='file.zip'
+                        placeholder={filenamePlaceholder}
                         maxLength={255}
                     />
                 </label>

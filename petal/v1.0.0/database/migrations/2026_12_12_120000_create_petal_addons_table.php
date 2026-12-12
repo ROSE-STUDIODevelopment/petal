@@ -29,6 +29,15 @@ return new class extends Migration
             'modpack-installer',
             'datapack-installer',
             'file-downloader',
+            'world-installer',
+            'minecraft-icon',
+            'hytale-mod',
+            'hytale-prefab',
+            'fivem-resource',
+            'fivem-artifact',
+            'dayz-mod',
+            'rust-plugin',
+            'palworld-mod',
         ];
 
         foreach ($addons as $addon) {

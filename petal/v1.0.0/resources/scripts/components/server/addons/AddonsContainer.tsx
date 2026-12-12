@@ -12,6 +12,15 @@ const routes: Record<string, string> = {
     'modpack-installer': '/addons/modpacks',
     'datapack-installer': '/addons/datapacks',
     'file-downloader': '/addons/files',
+    'world-installer': '/addons/world',
+    'minecraft-icon': '/addons/minecraft-icon',
+    'hytale-mod': '/addons/hytale-mod',
+    'hytale-prefab': '/addons/hytale-prefab',
+    'fivem-resource': '/addons/fivem-resource',
+    'fivem-artifact': '/addons/fivem-artifact',
+    'dayz-mod': '/addons/dayz-mod',
+    'rust-plugin': '/addons/rust-plugin',
+    'palworld-mod': '/addons/palworld-mod',
 };
 
 export default function AddonsContainer() {

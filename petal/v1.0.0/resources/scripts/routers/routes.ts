@@ -26,6 +26,15 @@ const ModMarketplaceContainer = lazy(() => import('@/components/server/addons/Mo
 const ModpackDownloaderContainer = lazy(() => import('@/components/server/addons/ModpackDownloaderContainer'));
 const DatapackDownloaderContainer = lazy(() => import('@/components/server/addons/DatapackDownloaderContainer'));
 const FileDownloaderContainer = lazy(() => import('@/components/server/addons/FileDownloaderContainer'));
+const WorldInstallerContainer = lazy(() => import('@/components/server/addons/WorldInstallerContainer'));
+const MinecraftIconContainer = lazy(() => import('@/components/server/addons/MinecraftIconContainer'));
+const HytaleModContainer = lazy(() => import('@/components/server/addons/HytaleModContainer'));
+const HytalePrefabContainer = lazy(() => import('@/components/server/addons/HytalePrefabContainer'));
+const FiveMResourceContainer = lazy(() => import('@/components/server/addons/FiveMResourceContainer'));
+const FiveMArtifactContainer = lazy(() => import('@/components/server/addons/FiveMArtifactContainer'));
+const DayZModContainer = lazy(() => import('@/components/server/addons/DayZModContainer'));
+const RustPluginContainer = lazy(() => import('@/components/server/addons/RustPluginContainer'));
+const PalworldModContainer = lazy(() => import('@/components/server/addons/PalworldModContainer'));
 
 /*
         ██╗██╗  ░██╗░░░░░░░██╗░█████╗░██████╗░███╗░░██╗  ██╗██╗
@@ -219,6 +228,69 @@ export default {
             permission: 'file.create',
             name: undefined,
             component: FileDownloaderContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/world',
+            permission: 'file.create',
+            name: undefined,
+            component: WorldInstallerContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/minecraft-icon',
+            permission: 'file.create',
+            name: undefined,
+            component: MinecraftIconContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/hytale-mod',
+            permission: 'file.create',
+            name: undefined,
+            component: HytaleModContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/hytale-prefab',
+            permission: 'file.create',
+            name: undefined,
+            component: HytalePrefabContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/fivem-resource',
+            permission: 'file.create',
+            name: undefined,
+            component: FiveMResourceContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/fivem-artifact',
+            permission: 'file.create',
+            name: undefined,
+            component: FiveMArtifactContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/dayz-mod',
+            permission: 'file.create',
+            name: undefined,
+            component: DayZModContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/rust-plugin',
+            permission: 'file.create',
+            name: undefined,
+            component: RustPluginContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/palworld-mod',
+            permission: 'file.create',
+            name: undefined,
+            component: PalworldModContainer,
             exact: true,
         },
         {
