@@ -63,6 +63,14 @@ const Addons = [
         status: 'partial',
     },
     {
+        icon: CollectionIcon,
+        name: 'Datapack Installer',
+        game: 'minecraft',
+        description:
+            'Search Modrinth for datapacks and download ZIP archives. Extraction into the active world and activation are manual.',
+        status: 'partial',
+    },
+    {
         icon: MapIcon,
         name: 'World Installer',
         game: 'minecraft',

@@ -9,11 +9,12 @@ import { Button } from '@/components/elements/button';
 import pullFile from '@/api/server/files/pullFile';
 import useFlash from '@/plugins/useFlash';
 
-type ProjectType = 'plugin' | 'mod' | 'modpack';
+type ProjectType = 'plugin' | 'mod' | 'modpack' | 'datapack';
 type InstallerTarget =
     | 'minecraft-plugin'
     | 'minecraft-mod'
     | 'minecraft-modpack'
+    | 'minecraft-datapack'
     | 'server-icon'
     | 'world'
     | 'hytale-mod'
@@ -57,6 +58,11 @@ const INSTALL_TARGETS: Record<InstallerTarget, { label: string; directory: strin
         label: 'Minecraft modpack archive',
         directory: '/',
         help: 'Downloads a Modrinth .mrpack file only. Importing it still requires compatible loaders and manual setup.',
+    },
+    'minecraft-datapack': {
+        label: 'Minecraft datapack archive',
+        directory: '/world/datapacks',
+        help: 'Downloads a datapack archive only. Extract it into the active world’s datapacks directory and reload the world.',
     },
     'server-icon': {
         label: 'Minecraft server icon',
@@ -177,7 +183,8 @@ const parseProjects = (payload: unknown): ModrinthProject[] => {
             (typeof project.icon_url === 'string' || typeof project.icon_url === 'undefined') &&
             (project.project_type === 'plugin' ||
                 project.project_type === 'mod' ||
-                project.project_type === 'modpack')
+                project.project_type === 'modpack' ||
+                project.project_type === 'datapack')
     );
 };
 
@@ -367,6 +374,10 @@ export default function AddonsContainer() {
             addError({ message: 'The selected release does not contain a Modrinth modpack archive.', key: 'server-addons' });
             return;
         }
+        if (projectType === 'datapack' && !file.filename.toLowerCase().endsWith('.zip')) {
+            addError({ message: 'The selected release does not contain a datapack ZIP archive.', key: 'server-addons' });
+            return;
+        }
 
         setInstalling(true);
         try {
@@ -377,7 +388,13 @@ export default function AddonsContainer() {
             await installUrl(
                 parsed.toString(),
                 file.filename,
-                projectType === 'plugin' ? '/plugins' : projectType === 'mod' ? '/mods' : '/'
+                projectType === 'plugin'
+                    ? '/plugins'
+                    : projectType === 'mod'
+                    ? '/mods'
+                    : projectType === 'datapack'
+                    ? directory
+                    : '/'
             );
         } catch (error) {
             addError({
@@ -389,7 +406,14 @@ export default function AddonsContainer() {
         }
     };
 
-    const title = projectType === 'plugin' ? 'Plugin' : projectType === 'mod' ? 'Mod' : 'Modpack';
+    const title =
+        projectType === 'plugin'
+            ? 'Plugin'
+            : projectType === 'mod'
+            ? 'Mod'
+            : projectType === 'modpack'
+            ? 'Modpack'
+            : 'Datapack';
     const selectedTarget = INSTALL_TARGETS[target];
 
     return (
@@ -401,7 +425,9 @@ export default function AddonsContainer() {
                     <p className='mt-1 text-sm text-gray-300'>
                         {projectType === 'modpack'
                             ? 'Search Modrinth and download a .mrpack archive. Dependency installation and server configuration are not automatic.'
-                            : 'Search Modrinth, choose a compatible release, and download it to this server. Review projects before installing: plugins and mods run with server privileges.'}
+                            : projectType === 'datapack'
+                            ? 'Search Modrinth and download a datapack ZIP. Extraction into the active world and activation are manual.'
+                            : 'Search Modrinth, choose a compatible release, and download it to this server. Review projects before installing; server files can affect worlds and server behavior.'}
                     </p>
                     <form onSubmit={searchProjects} className='mt-4 space-y-3'>
                         <label className='block text-sm text-gray-100' htmlFor='project-type'>
@@ -414,13 +440,17 @@ export default function AddonsContainer() {
                             onChange={(event) => {
                                 const nextType = event.target.value as ProjectType;
                                 setProjectType(nextType);
-                                setLoader(nextType === 'plugin' ? 'paper' : 'fabric');
+                                setLoader(
+                                    nextType === 'plugin' ? 'paper' : nextType === 'datapack' ? 'datapack' : 'fabric'
+                                );
                                 changeTarget(
                                     nextType === 'plugin'
                                         ? 'minecraft-plugin'
                                         : nextType === 'mod'
                                         ? 'minecraft-mod'
-                                        : 'minecraft-modpack'
+                                        : nextType === 'modpack'
+                                        ? 'minecraft-modpack'
+                                        : 'minecraft-datapack'
                                 );
                                 searchRequest.current += 1;
                                 setSearching(false);
@@ -436,7 +466,23 @@ export default function AddonsContainer() {
                             <option value='plugin'>Server plugin</option>
                             <option value='mod'>Minecraft mod</option>
                             <option value='modpack'>Minecraft modpack</option>
+                            <option value='datapack'>Minecraft datapack</option>
                         </select>
+                        {projectType === 'datapack' && (
+                            <label
+                                className='block text-sm text-gray-100'
+                                htmlFor='modrinth-datapack-directory'
+                            >
+                                Datapack destination directory
+                                <input
+                                    id='modrinth-datapack-directory'
+                                    className={`${inputClass} mt-1`}
+                                    value={directory}
+                                    onChange={(event) => setDirectory(event.target.value)}
+                                    required
+                                />
+                            </label>
+                        )}
                         <label className='block text-sm text-gray-100' htmlFor='modrinth-search'>
                             Search projects
                         </label>
@@ -523,6 +569,8 @@ export default function AddonsContainer() {
                                         >
                                             {(projectType === 'plugin'
                                                 ? ['paper', 'purpur', 'spigot', 'velocity', 'bungeecord']
+                                                : projectType === 'datapack'
+                                                ? ['datapack']
                                                 : ['fabric', 'forge', 'neoforge', 'quilt']
                                             ).map((value) => (
                                                 <option key={value} value={value}>
@@ -570,6 +618,8 @@ export default function AddonsContainer() {
                                             ? 'Downloading...'
                                             : projectType === 'modpack'
                                             ? 'Download modpack file'
+                                            : projectType === 'datapack'
+                                            ? 'Download datapack archive'
                                             : 'Install release'}
                                     </Button>
                                 </div>
