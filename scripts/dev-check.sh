@@ -100,6 +100,52 @@ else
     fail 'Required account navigation translations are missing'
 fi
 
+if php -r '
+$resources = "petal/v1.0.0/resources";
+$languageRoot = $resources . "/lang/en/petal";
+$translations = [];
+$files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($languageRoot));
+foreach ($files as $file) {
+    if (!$file->isFile() || $file->getExtension() !== "php") {
+        continue;
+    }
+
+    $relative = substr($file->getPathname(), strlen($languageRoot) + 1);
+    $namespace = "petal/" . substr($relative, 0, -4);
+    $translations[$namespace] = require $file->getPathname();
+}
+
+$scripts = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($resources . "/scripts"));
+foreach ($scripts as $file) {
+    if (!$file->isFile() || !in_array($file->getExtension(), ["ts", "tsx"], true)) {
+        continue;
+    }
+
+    $source = file_get_contents($file->getPathname());
+    if (!preg_match("/useTranslation\\(\\s*[\x27\x22]([^\x27\x22]+)[\x27\x22]/", $source, $namespaceMatch)) {
+        continue;
+    }
+    if (!preg_match_all("/\\bt\\(\\s*[\x27\x22]([^\x27\x22]+)[\x27\x22]/", $source, $keyMatches)) {
+        continue;
+    }
+
+    foreach ($keyMatches[1] as $path) {
+        $value = $translations[$namespaceMatch[1]] ?? null;
+        foreach (explode(".", $path) as $segment) {
+            $value = is_array($value) ? ($value[$segment] ?? null) : null;
+        }
+        if (!is_string($value) || $value === "") {
+            fwrite(STDERR, "Missing English translation in {$file->getPathname()}: {$namespaceMatch[1]}:{$path}\n");
+            exit(1);
+        }
+    }
+}
+'; then
+    pass 'All static frontend translation calls resolve in English'
+else
+    fail 'A frontend translation call has no English fallback'
+fi
+
 if cmp -s config/petalTheme.php petal/v1.0.0/config/petalTheme.php; then
     pass 'Root and release Petal theme configs match'
 else

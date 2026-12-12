@@ -12,6 +12,7 @@ return [
     '2FA-enabled' => '2FA Enabled',
     'creation-date' => 'Creation date',
     'modify-permissions' => 'Modify permissions',
+    'n/a' => 'N/A',
 
     'user-email' => 'User Email',
     'user-email-description' => 'Enter the email address of the user you wish to invite as a subuser for this server.',
@@ -29,5 +30,14 @@ return [
 
     'delete-this-subuser' => 'Delete this subuser?',
     'yes-remove' => 'Yes, remove subuser',
-    'are-you-sure-to-remove' => 'Are you sure you wish to remove this subuser? They will have all access to this server revoked immediately.'
+    'are-you-sure-to-remove' => 'Are you sure you wish to remove this subuser? They will have all access to this server revoked immediately.',
+    'presets' => [
+        'title' => 'Permission presets',
+        'description' => 'Save and reuse groups of server permissions.',
+        'no-presets' => 'No permission presets have been created.',
+        'permissions' => 'permissions',
+        'edit' => 'Edit',
+        'close' => 'Close',
+        'create-preset' => 'Create preset',
+    ],
 ];

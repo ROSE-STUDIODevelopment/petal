@@ -9,5 +9,6 @@ return [
     'clear-console' => 'Clear Console',
     'share-logs' => 'Share Logs',
     'floating-console' => 'Floating Console',
+    'close-console' => 'Close console',
     'type-a-command' => 'Type a command...',
 ];

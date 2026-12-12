@@ -41,5 +41,15 @@ return [
     'account-activity' => 'Account Activity',
     'dark-light-mode' => 'Dark/Light mode',
     'logout' => 'Logout',
+    'server' => [
+        'power' => [
+            'success' => '{{action}} completed successfully.',
+            'error' => 'The server power action failed.',
+        ],
+        'backup' => [
+            'success' => 'Backup created successfully.',
+            'error' => 'The backup could not be created.',
+        ],
+    ],
 
 ];

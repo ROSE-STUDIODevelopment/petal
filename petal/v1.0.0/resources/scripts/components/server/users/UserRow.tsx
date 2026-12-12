@@ -65,7 +65,7 @@ export default ({ subuser }: Props) => {
                         })}
                     </span>
                 ) : (
-                    t('N/A')
+                    t('n/a')
                 )}
             </ItemCell>
             <ItemCell>

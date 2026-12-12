@@ -126,7 +126,7 @@ export default ({ backup }: Props) => {
             <Dialog.Confirm
                 open={modal === 'restore'}
                 onClose={() => setModal('')}
-                confirm={t('Restore')}
+                confirm={t('restore')}
                 title={`Restore "${backup.name}"`}
                 onConfirmed={() => doRestorationAction()}
             >
@@ -152,7 +152,7 @@ export default ({ backup }: Props) => {
                 onClose={() => setModal('')}
                 onConfirmed={doDeletion}
             >
-                {t('permanent operation')}
+                {t('permanent-operation')}
             </Dialog.Confirm>
             <SpinnerOverlay visible={loading} fixed />
             {backup.isSuccessful ? (

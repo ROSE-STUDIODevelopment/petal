@@ -71,8 +71,16 @@ return [
     ],
 
     'apiKey' => [
+        'title' => 'API Keys',
+        'identifier' => 'Identifier',
         'label' => 'Description',
         'description' => 'A description of this API key.',
+        'expires-at' => 'Expires',
+        'never' => 'Never',
+        'create-api-key' => 'Create API Key',
+        'create-new-api-key' => 'Create a new API key',
+        'expiresAt' => 'Expiration date',
+        'expiresAt-description' => 'Optional. Choose when this API key expires.',
         'allowedIPs-label' => 'Allowed IPs',
         'allowedIPs-description' => 'Leave blank to allow any IP address to use this API key, otherwise provide each IP address on a new line.',
         'createButton' => 'Create',
@@ -88,6 +96,12 @@ return [
         'loading' => 'Loading...',
         'no-key-found' => 'No API keys exist for this account.',
         'last-used' => 'Last used',
+    ],
+    'sessionHistory' => [
+        'title' => 'Session History',
+        'ip-address' => 'IP Address',
+        'logged-in' => 'Signed In',
+        'no-sessions' => 'No session history found.',
     ],
 
     'sshKey' => [
