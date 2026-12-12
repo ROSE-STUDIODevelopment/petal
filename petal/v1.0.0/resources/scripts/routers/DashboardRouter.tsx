@@ -15,7 +15,7 @@ import { ApplicationStore } from '@/state';
 import { useTranslation } from 'react-i18next';
 
 export default () => {
-    const { t } = useTranslation('petal/account');
+    const { t } = useTranslation('petal/navigation');
 
     const position = useStoreState((state: ApplicationStore) => state.settings.data?.petal?.announcement?.position ?? 'none');
     const location = useLocation();

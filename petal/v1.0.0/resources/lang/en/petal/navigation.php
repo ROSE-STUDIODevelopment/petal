@@ -29,9 +29,13 @@ return [
     'admin-view' => 'Admin view',
 
     'general' => 'General',
+    'security' => 'Security',
+    'ssh-keys' => 'SSH Keys',
+    'api-keys' => 'API Keys',
     'management' => 'Management',
     'configuration' => 'Configuration',
 
+    'account-settings' => 'Account Settings',
     'account-overview' => 'Account Overview',
     'admin-area' => 'Admin Area',
     'account-activity' => 'Account Activity',

@@ -33,7 +33,7 @@ class LocaleController extends Controller
         $allowed = array_map(function ($item) {
             return $item['key'] ?? null;
         }, $options ?: []);
-        $allowed = array_filter($allowed);
+        $allowed = array_unique(array_merge(['en'], array_filter($allowed)));
 
         foreach ($locales as $locale) {
             if (!in_array($locale, $allowed, true)) {

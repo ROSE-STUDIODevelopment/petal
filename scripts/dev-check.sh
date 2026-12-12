@@ -67,6 +67,8 @@ $required = [
     "appearance.display-mode-description", "appearance.normal", "appearance.compact",
     "appearance.panel-sounds-description", "appearance.privacy-mode-description",
     "appearance.animations", "appearance.animations-description",
+    "sshKey.ssh-keys", "sshKey.create-ssh-key", "sshKey.create-new-ssh-key",
+    "sshKey.name", "sshKey.fingerprint", "sshKey.created-at", "sshKey.createForm.upload-key",
 ];
 foreach ($required as $path) {
     $value = $translations;
@@ -82,6 +84,20 @@ foreach ($required as $path) {
     pass 'Account and appearance translation keys'
 else
     fail 'Required account and appearance translations are missing'
+fi
+
+if php -r '
+$translations = require "petal/v1.0.0/resources/lang/en/petal/navigation.php";
+foreach (["account-settings", "general", "security", "ssh-keys", "api-keys", "activity"] as $key) {
+    if (!isset($translations[$key]) || !is_string($translations[$key]) || $translations[$key] === "") {
+        fwrite(STDERR, "Missing English navigation translation: {$key}\n");
+        exit(1);
+    }
+}
+'; then
+    pass 'Account navigation translation keys'
+else
+    fail 'Required account navigation translations are missing'
 fi
 
 if cmp -s config/petalTheme.php petal/v1.0.0/config/petalTheme.php; then

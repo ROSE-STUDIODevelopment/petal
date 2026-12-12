@@ -91,6 +91,12 @@ return [
     ],
 
     'sshKey' => [
+        'ssh-keys' => 'SSH Keys',
+        'create-ssh-key' => 'Add SSH Key',
+        'create-new-ssh-key' => 'Add a public SSH key to your account.',
+        'name' => 'Name',
+        'fingerprint' => 'Fingerprint',
+        'created-at' => 'Created',
         'loading' => 'Loading...',
         'no-key-found' => 'No SSH Keys exist for this account.',
         'added-on' => 'Added on',
@@ -99,7 +105,8 @@ return [
             'key-name' => 'SSH Key Name',
             'public-key' => 'Public Key',
             'public-key-desc' => 'Enter your public SSH key.',
-            'save' => 'save',
+            'upload-key' => 'Upload public key',
+            'save' => 'Save',
         ],
 
         'deleteForm' => [
