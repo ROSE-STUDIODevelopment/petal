@@ -169,7 +169,12 @@ class MinecraftVersionController extends ClientApiController
 
     private function jarFilename(Server $server): string
     {
-        $variable = $server->egg->variables()
+        $egg = $server->egg;
+        if ($egg === null) {
+            return 'server.jar';
+        }
+
+        $variable = $egg->variables()
             ->whereIn('env_variable', ['SERVER_JARFILE', 'JARFILE'])
             ->orderByRaw("CASE WHEN env_variable = 'SERVER_JARFILE' THEN 0 ELSE 1 END")
             ->first();

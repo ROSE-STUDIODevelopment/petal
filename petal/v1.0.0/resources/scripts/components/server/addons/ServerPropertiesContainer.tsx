@@ -15,6 +15,14 @@ import { isAxiosError } from 'axios';
 const textareaClass =
     'min-h-[28rem] w-full rounded-component border border-gray-500 bg-gray-900 p-4 font-mono text-sm text-gray-100 focus:border-petal focus:outline-none';
 
+const propertiesError = (reason: unknown): string => {
+    if (isAxiosError(reason) && (reason.response?.status ?? 0) >= 500) {
+        return 'The server node could not read server.properties. Check that Wings is running and connected to this panel, then retry.';
+    }
+
+    return httpErrorToHuman(reason);
+};
+
 export default function ServerPropertiesContainer() {
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
     const { addError, addFlash } = useFlash();
@@ -49,7 +57,7 @@ export default function ServerPropertiesContainer() {
                     setContent('');
                     return;
                 }
-                setError(httpErrorToHuman(reason));
+                setError(propertiesError(reason));
             })
             .finally(() => {
                 if (active) setLoading(false);
@@ -59,6 +67,24 @@ export default function ServerPropertiesContainer() {
             active = false;
         };
     }, [uuid]);
+
+    const retryLoad = async () => {
+        setLoading(true);
+        setError('');
+        try {
+            setContent(await getFileContents(uuid, 'server.properties'));
+            setFileMissing(false);
+        } catch (reason) {
+            if (isAxiosError(reason) && reason.response?.status === 404) {
+                setFileMissing(true);
+                setContent('');
+            } else {
+                setError(propertiesError(reason));
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const save = async (event: FormEvent) => {
         event.preventDefault();
@@ -73,7 +99,7 @@ export default function ServerPropertiesContainer() {
                 message: `server.properties was ${fileMissing ? 'created' : 'saved'}. Restart the server for changes to take effect.`,
             });
         } catch (reason) {
-            const message = httpErrorToHuman(reason);
+            const message = propertiesError(reason);
             setError(message);
             addError({ key: 'server-properties', message });
         } finally {
@@ -90,8 +116,11 @@ export default function ServerPropertiesContainer() {
                     {error || 'This addon is disabled or incompatible with this server.'}
                 </div>
             ) : error && !content ? (
-                <div className='m-6 rounded-box border border-red-500/40 bg-red-900/20 p-4 text-sm text-red-100'>
-                    {error}
+                <div className='m-6 space-y-3 rounded-box border border-red-500/40 bg-red-900/20 p-4 text-sm text-red-100'>
+                    <p>{error}</p>
+                    <Button type='button' onClick={() => void retryLoad()} disabled={loading}>
+                        Retry file access
+                    </Button>
                 </div>
             ) : (
                 <form onSubmit={(event) => void save(event)} className='relative space-y-4 p-6'>
