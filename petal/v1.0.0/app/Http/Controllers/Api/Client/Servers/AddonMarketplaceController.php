@@ -126,8 +126,7 @@ class AddonMarketplaceController extends ClientApiController
             ],
             array_filter(
                 $payload['hits'],
-                fn ($hit): bool => is_array($hit)
-                && ($hit['project_type'] ?? null) === $type
+                static fn ($hit): bool => is_array($hit)
                 && is_string($hit['project_id'] ?? null)
                 && is_string($hit['title'] ?? null)
                 && is_string($hit['description'] ?? null)
