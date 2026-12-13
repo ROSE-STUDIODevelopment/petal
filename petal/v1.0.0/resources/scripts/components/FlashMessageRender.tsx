@@ -27,7 +27,10 @@ const FlashMessageRender = ({ byKey, className }: Props) => {
 
     return flashes.length ? (
         <Portal>
-            <div className={`${className ? className : ''}fixed top-0 right-0 w-full flex flex-col items-end pointer-events-none z-50 gap-2 p-4`}>
+            <div
+                className={`${className ? className : ''} fixed bottom-0 right-0 z-50 flex max-h-[50vh] w-full flex-col items-end gap-2 overflow-y-auto p-4 pointer-events-none`}
+                aria-live='polite'
+            >
                 {flashes.map((flash, index) => (
                     <React.Fragment key={flash.id || flash.type + flash.message}>
                         <MessageBox type={flash.type} title={flash.title}>
