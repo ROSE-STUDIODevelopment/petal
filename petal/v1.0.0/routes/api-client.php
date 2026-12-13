@@ -85,6 +85,8 @@ Route::group([
     Route::get('/addons', [Client\Servers\AddonController::class, 'index']);
     Route::get('/addons/server-splitter/children', [Client\Servers\ServerSplitterController::class, 'index']);
     Route::post('/addons/server-splitter/children', [Client\Servers\ServerSplitterController::class, 'store']);
+    Route::patch('/addons/server-splitter/children/{child}', [Client\Servers\ServerSplitterController::class, 'update']);
+    Route::post('/addons/server-splitter/children/{child}/sync-subusers', [Client\Servers\ServerSplitterController::class, 'syncSubusers']);
     Route::delete('/addons/server-splitter/children/{child}', [Client\Servers\ServerSplitterController::class, 'destroy']);
     Route::get('/addons/{addon}', [Client\Servers\AddonController::class, 'show']);
 

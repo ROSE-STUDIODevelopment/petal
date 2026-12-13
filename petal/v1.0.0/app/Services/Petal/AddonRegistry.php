@@ -79,7 +79,7 @@ class AddonRegistry
                 'enabled' => (bool) ($data['enabled'] ?? true),
                 'egg_ids' => array_values(array_unique(array_map('intval', $data['egg_ids'] ?? []))),
                 'nest_ids' => array_values(array_unique(array_map('intval', $data['nest_ids'] ?? []))),
-                'settings' => $this->sanitizeSettings($data['settings'] ?? []),
+                'settings' => $this->sanitizeSettings($data['settings'] ?? [], $addon),
             ]
         );
 
@@ -201,7 +201,7 @@ class AddonRegistry
         }
     }
 
-    private function sanitizeSettings(mixed $value): array
+    private function sanitizeSettings(mixed $value, string $addon): array
     {
         if (!is_array($value)) {
             return [];
@@ -234,6 +234,23 @@ class AddonRegistry
         $settings['max_splits'] = isset($value['max_splits']) && is_numeric($value['max_splits'])
             ? max(0, min(20, (int) $value['max_splits']))
             : 4;
+        if ($addon === 'server-splitter') {
+            $settings['reserved_cpu'] = isset($value['reserved_cpu']) && is_numeric($value['reserved_cpu'])
+                ? max(1, min(100000, (int) $value['reserved_cpu']))
+                : 10;
+            $settings['reserved_memory'] = isset($value['reserved_memory']) && is_numeric($value['reserved_memory'])
+                ? max(1, min(1000000000, (int) $value['reserved_memory']))
+                : 128;
+            $settings['reserved_disk'] = isset($value['reserved_disk']) && is_numeric($value['reserved_disk'])
+                ? max(1, min(1000000000, (int) $value['reserved_disk']))
+                : 256;
+            $settings['include_disk_usage'] = isset($value['include_disk_usage'])
+                ? filter_var($value['include_disk_usage'], FILTER_VALIDATE_BOOLEAN)
+                : true;
+            $settings['display_reserved_limits'] = isset($value['display_reserved_limits'])
+                ? filter_var($value['display_reserved_limits'], FILTER_VALIDATE_BOOLEAN)
+                : true;
+        }
 
         $overrides = is_array($value['egg_overrides'] ?? null) ? $value['egg_overrides'] : [];
         $settings['egg_overrides'] = [];

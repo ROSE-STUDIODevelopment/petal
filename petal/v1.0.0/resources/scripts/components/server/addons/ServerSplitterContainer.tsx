@@ -8,6 +8,9 @@ import {
     createServerSplit,
     deleteServerSplit,
     getServerSplits,
+    syncServerSplitSubusers,
+    updateServerSplit,
+    ServerSplitChild,
     ServerSplitterData,
 } from '@/api/server/addons';
 import useFlash from '@/plugins/useFlash';
@@ -24,11 +27,21 @@ export default function ServerSplitterContainer() {
     const [working, setWorking] = useState(false);
     const [error, setError] = useState('');
     const [name, setName] = useState('');
+    const [description, setDescription] = useState('');
     const [eggId, setEggId] = useState<number | ''>('');
     const [environment, setEnvironment] = useState<Record<string, string>>({});
     const [memory, setMemory] = useState(1024);
     const [cpu, setCpu] = useState(100);
     const [disk, setDisk] = useState(4096);
+    const [featureLimits, setFeatureLimits] = useState({ databases: 0, allocations: 1, backups: 0 });
+    const [syncSubusers, setSyncSubusers] = useState(true);
+    const [editingChild, setEditingChild] = useState<ServerSplitChild | null>(null);
+    const [editName, setEditName] = useState('');
+    const [editDescription, setEditDescription] = useState('');
+    const [editMemory, setEditMemory] = useState(0);
+    const [editCpu, setEditCpu] = useState(0);
+    const [editDisk, setEditDisk] = useState(0);
+    const [editFeatureLimits, setEditFeatureLimits] = useState({ databases: 0, allocations: 1, backups: 0 });
 
     const refresh = useCallback(async () => {
         setError('');
@@ -36,6 +49,21 @@ export default function ServerSplitterContainer() {
             const result = await getServerSplits(uuid);
             setData(result);
             setEggId((current) => current || result.child_eggs[0]?.id || '');
+            const available = result.resources.remaining;
+            setMemory(Math.max(result.resources.reserved.memory, Math.floor(available.memory / 2)));
+            setCpu(available.cpu < 0 ? 10 : Math.max(result.resources.reserved.cpu, Math.floor(available.cpu / 2)));
+            setDisk(available.disk < 0 ? 1024 : Math.max(result.resources.reserved.disk, Math.floor(available.disk / 2)));
+            setFeatureLimits({
+                databases: available.feature_limits.databases < 0
+                    ? 0
+                    : Math.floor(available.feature_limits.databases / 2),
+                allocations: available.feature_limits.allocations < 0
+                    ? 1
+                    : Math.max(1, Math.floor(available.feature_limits.allocations / 2)),
+                backups: available.feature_limits.backups < 0
+                    ? 0
+                    : Math.floor(available.feature_limits.backups / 2),
+            });
         } catch (reason) {
             setError(httpErrorToHuman(reason));
         } finally {
@@ -66,14 +94,80 @@ export default function ServerSplitterContainer() {
         setWorking(true);
         setError('');
         try {
-            await createServerSplit(uuid, { name: name.trim(), egg_id: eggId, memory, cpu, disk, environment });
+            await createServerSplit(uuid, {
+                name: name.trim(),
+                description: description.trim(),
+                egg_id: eggId,
+                memory,
+                cpu,
+                disk,
+                feature_limits: featureLimits,
+                sync_subusers: syncSubusers,
+                environment,
+            });
             setName('');
+            setDescription('');
             await refresh();
             addFlash({
                 key: 'server-splitter',
                 type: 'success',
                 message: 'Child server creation started. The child will appear after the panel finishes provisioning it.',
             });
+        } catch (reason) {
+            const message = httpErrorToHuman(reason);
+            setError(message);
+            addError({ key: 'server-splitter', message });
+        } finally {
+            setWorking(false);
+        }
+    };
+
+    const startEditing = (child: ServerSplitChild) => {
+        setEditingChild(child);
+        setEditName(child.name);
+        setEditDescription(child.description ?? '');
+        setEditMemory(child.memory);
+        setEditCpu(child.cpu);
+        setEditDisk(child.disk);
+        setEditFeatureLimits({
+            databases: child.database_limit,
+            allocations: child.allocation_limit,
+            backups: child.backup_limit,
+        });
+    };
+
+    const saveEdit = async (event: FormEvent) => {
+        event.preventDefault();
+        if (!editingChild) return;
+        setWorking(true);
+        setError('');
+        try {
+            await updateServerSplit(uuid, editingChild.id, {
+                name: editName.trim(),
+                description: editDescription,
+                memory: editMemory,
+                cpu: editCpu,
+                disk: editDisk,
+                feature_limits: editFeatureLimits,
+            });
+            setEditingChild(null);
+            await refresh();
+            addFlash({ key: 'server-splitter', type: 'success', message: `${editName.trim()} was updated.` });
+        } catch (reason) {
+            const message = httpErrorToHuman(reason);
+            setError(message);
+            addError({ key: 'server-splitter', message });
+        } finally {
+            setWorking(false);
+        }
+    };
+
+    const syncChildUsers = async (child: ServerSplitChild) => {
+        setWorking(true);
+        setError('');
+        try {
+            await syncServerSplitSubusers(uuid, child.id);
+            addFlash({ key: 'server-splitter', type: 'success', message: `Users synchronized to ${child.name}.` });
         } catch (reason) {
             const message = httpErrorToHuman(reason);
             setError(message);
@@ -105,20 +199,31 @@ export default function ServerSplitterContainer() {
 
     if (loading) return <Spinner centered />;
     const selectedEgg = data?.child_eggs.find((egg) => egg.id === eggId);
+    const available = data?.resources.remaining;
+    const reserved = data?.resources.reserved;
     const hasResourcePool =
         data !== null &&
-        data.limits.memory > 128 &&
-        data.limits.cpu > 1 &&
-        data.limits.disk > 256;
+        available !== undefined &&
+        reserved !== undefined &&
+        available.memory >= reserved.memory &&
+        (available.cpu < 0 || available.cpu >= reserved.cpu) &&
+        (available.disk < 0 || available.disk >= reserved.disk);
     const resourceSelectionValid =
         data !== null &&
         hasResourcePool &&
-        memory >= 128 &&
-        memory < data.limits.memory &&
-        cpu >= 1 &&
-        cpu < data.limits.cpu &&
-        disk >= 256 &&
-        disk < data.limits.disk;
+        memory >= (reserved?.memory ?? 128) &&
+        memory <= (available?.memory ?? 0) &&
+        cpu >= (available?.cpu === -1 ? 0 : reserved?.cpu ?? 10) &&
+        (available?.cpu === -1 || cpu <= (available?.cpu ?? 0)) &&
+        disk >= (available?.disk === -1 ? 0 : reserved?.disk ?? 256) &&
+        (available?.disk === -1 || disk <= (available?.disk ?? 0)) &&
+        featureLimits.allocations >= 1 &&
+        (available?.feature_limits.databases === -1 ||
+            featureLimits.databases <= (available?.feature_limits.databases ?? 0)) &&
+        (available?.feature_limits.allocations === -1 ||
+            featureLimits.allocations <= (available?.feature_limits.allocations ?? 0)) &&
+        (available?.feature_limits.backups === -1 ||
+            featureLimits.backups <= (available?.feature_limits.backups ?? 0));
 
     return (
         <ServerContentBlock title='Server Splitter' icon={PuzzleIcon} showFlashKey='server-splitter'>
@@ -129,14 +234,56 @@ export default function ServerSplitterContainer() {
             ) : (
                 <div className='space-y-6 p-6'>
                     <div className='rounded-box border border-petal/50 bg-gray-700 p-5'>
-                        <h2 className='font-semibold text-gray-50'>Available parent resources</h2>
+                        <h2 className='font-semibold text-gray-50'>Parent resource balance</h2>
                         <p className='mt-2 text-sm text-gray-300'>
-                            Memory: {data.limits.memory.toLocaleString()} MB · CPU: {data.limits.cpu.toLocaleString()}% ·
-                            Disk: {data.limits.disk.toLocaleString()} MB
+                            Memory: {data.resources.remaining_display.memory.toLocaleString()} MB · CPU:{' '}
+                            {data.resources.remaining_display.cpu < 0
+                                ? 'Unlimited'
+                                : `${data.resources.remaining_display.cpu.toLocaleString()}%`}{' '}
+                            · Disk:{' '}
+                            {data.resources.remaining_display.disk < 0
+                                ? 'Unlimited'
+                                : `${data.resources.remaining_display.disk.toLocaleString()} MB`}
+                        </p>
+                        <p className='mt-2 text-sm text-gray-300'>
+                            Combined capacity: {data.resources.total.memory.toLocaleString()} MB memory · CPU{' '}
+                            {data.resources.total.cpu < 0
+                                ? 'unlimited'
+                                : `${data.resources.total.cpu.toLocaleString()}%`}{' '}
+                            · Disk{' '}
+                            {data.resources.total.disk < 0
+                                ? 'unlimited'
+                                : `${data.resources.total.disk.toLocaleString()} MB`}
+                        </p>
+                        <p className='mt-2 text-sm text-gray-300'>
+                            Available to split now: {data.resources.remaining.memory.toLocaleString()} MB memory · CPU{' '}
+                            {data.resources.remaining.cpu < 0
+                                ? 'unlimited'
+                                : `${data.resources.remaining.cpu.toLocaleString()}%`}{' '}
+                            · Disk{' '}
+                            {data.resources.remaining.disk < 0
+                                ? 'unlimited'
+                                : `${data.resources.remaining.disk.toLocaleString()} MB`}
                         </p>
                         <p className='mt-2 text-sm text-gray-400'>
-                            Creating a child reserves resources from this server and assigns it a free allocation on
-                            the same node. A child can only use eggs allowed by the panel owner.
+                            Minimum protected on the parent: {data.resources.reserved.memory.toLocaleString()} MB
+                            memory, {data.resources.reserved.cpu.toLocaleString()}% CPU, and{' '}
+                            {data.resources.reserved.disk.toLocaleString()} MB disk. Disk already used by the parent
+                            is included in the available total when enabled. Each child receives a free allocation on
+                            the same node and eggs selected by the panel owner.
+                        </p>
+                        <p className='mt-2 text-sm text-gray-300'>
+                            Available features: {data.resources.remaining.feature_limits.databases < 0
+                                ? 'unlimited databases'
+                                : `${data.resources.remaining.feature_limits.databases} databases`}
+                            {' · '}
+                            {data.resources.remaining.feature_limits.allocations < 0
+                                ? 'unlimited allocations'
+                                : `${data.resources.remaining.feature_limits.allocations} allocations`}
+                            {' · '}
+                            {data.resources.remaining.feature_limits.backups < 0
+                                ? 'unlimited backups'
+                                : `${data.resources.remaining.feature_limits.backups} backups`}
                         </p>
                     </div>
 
@@ -157,6 +304,15 @@ export default function ServerSplitterContainer() {
                                     onChange={(event) => setName(event.target.value)}
                                     maxLength={191}
                                     required
+                                />
+                            </label>
+                            <label className='block text-sm text-gray-200'>
+                                Description
+                                <input
+                                    className={fieldClass}
+                                    value={description}
+                                    onChange={(event) => setDescription(event.target.value)}
+                                    maxLength={1000}
                                 />
                             </label>
                             <label className='block text-sm text-gray-200'>
@@ -208,8 +364,8 @@ export default function ServerSplitterContainer() {
                                     <input
                                         className={fieldClass}
                                         type='number'
-                                        min={128}
-                                        max={Math.max(127, data.limits.memory - 1)}
+                                        min={data.resources.reserved.memory}
+                                        max={Math.max(data.resources.reserved.memory, data.resources.remaining.memory)}
                                         value={memory}
                                         onChange={(event) => setMemory(Number(event.target.value))}
                                         required
@@ -220,8 +376,8 @@ export default function ServerSplitterContainer() {
                                     <input
                                         className={fieldClass}
                                         type='number'
-                                        min={1}
-                                        max={Math.max(0, data.limits.cpu - 1)}
+                                        min={data.resources.remaining.cpu < 0 ? 0 : data.resources.reserved.cpu}
+                                        max={data.resources.remaining.cpu < 0 ? undefined : data.resources.remaining.cpu}
                                         value={cpu}
                                         onChange={(event) => setCpu(Number(event.target.value))}
                                         required
@@ -232,18 +388,50 @@ export default function ServerSplitterContainer() {
                                     <input
                                         className={fieldClass}
                                         type='number'
-                                        min={256}
-                                        max={Math.max(255, data.limits.disk - 1)}
+                                        min={data.resources.remaining.disk < 0 ? 0 : data.resources.reserved.disk}
+                                        max={data.resources.remaining.disk < 0 ? undefined : data.resources.remaining.disk}
                                         value={disk}
                                         onChange={(event) => setDisk(Number(event.target.value))}
                                         required
                                     />
                                 </label>
                             </div>
+                            <div className='grid gap-4 md:grid-cols-3'>
+                                {(['databases', 'allocations', 'backups'] as const).map((feature) => (
+                                    <label key={feature} className='block text-sm text-gray-200'>
+                                        {feature[0].toUpperCase() + feature.slice(1)}
+                                        <input
+                                            className={fieldClass}
+                                            type='number'
+                                            min={feature === 'allocations' ? 1 : 0}
+                                            max={
+                                                data.resources.remaining.feature_limits[feature] < 0
+                                                    ? undefined
+                                                    : data.resources.remaining.feature_limits[feature]
+                                            }
+                                            value={featureLimits[feature]}
+                                            onChange={(event) =>
+                                                setFeatureLimits((current) => ({
+                                                    ...current,
+                                                    [feature]: Number(event.target.value),
+                                                }))
+                                            }
+                                            required
+                                        />
+                                    </label>
+                                ))}
+                            </div>
+                            <label className='flex items-center gap-3 text-sm text-gray-200'>
+                                <input
+                                    type='checkbox'
+                                    checked={syncSubusers}
+                                    onChange={(event) => setSyncSubusers(event.target.checked)}
+                                />
+                                Copy the parent server’s subusers and permissions
+                            </label>
                             {!hasResourcePool ? (
                                 <p className='text-sm text-yellow-200'>
-                                    The parent needs at least 129 MB memory, 2% CPU, and 257 MB disk before it can
-                                    share resources.
+                                    The parent does not have enough resources available after protected minimums.
                                 </p>
                             ) : null}
                             <div className='flex justify-end'>
@@ -307,18 +495,154 @@ export default function ServerSplitterContainer() {
                                         <h3 className='font-medium text-gray-50'>{child.name}</h3>
                                         <p className='text-sm text-gray-400'>
                                             {child.status || 'Provisioning'} · {child.memory.toLocaleString()} MB memory
-                                            · {child.cpu.toLocaleString()}% CPU · {child.disk.toLocaleString()} MB disk
+                                            · {child.cpu === 0 ? 'Unlimited' : `${child.cpu.toLocaleString()}% CPU`} ·{' '}
+                                            {child.disk === 0 ? 'Unlimited disk' : `${child.disk.toLocaleString()} MB disk`}
+                                            {' · '}
+                                            {child.database_limit} databases · {child.allocation_limit} allocations ·{' '}
+                                            {child.backup_limit} backups
                                         </p>
                                     </div>
                                     {data.can_manage && (
-                                        <Button.Danger
-                                            type='button'
-                                            disabled={working}
-                                            onClick={() => void remove(child.id, child.name)}
+                                        <div className='flex flex-wrap gap-2'>
+                                            <Button
+                                                type='button'
+                                                disabled={working}
+                                                onClick={() =>
+                                                    editingChild?.id === child.id
+                                                        ? setEditingChild(null)
+                                                        : startEditing(child)
+                                                }
+                                            >
+                                                {editingChild?.id === child.id ? 'Close editor' : 'Edit'}
+                                            </Button>
+                                            <Button
+                                                type='button'
+                                                disabled={working}
+                                                onClick={() => void syncChildUsers(child)}
+                                            >
+                                                Sync users
+                                            </Button>
+                                            <Button.Danger
+                                                type='button'
+                                                disabled={working || child.uuid === uuid}
+                                                onClick={() => void remove(child.id, child.name)}
+                                            >
+                                                <TrashIcon className='h-4 w-4' />
+                                                {child.uuid === uuid ? 'Open parent to delete' : 'Delete child'}
+                                            </Button.Danger>
+                                        </div>
+                                    )}
+                                    {editingChild?.id === child.id && (
+                                        <form
+                                            onSubmit={(event) => void saveEdit(event)}
+                                            className='basis-full space-y-4 border-t border-gray-500 pt-4'
                                         >
-                                            <TrashIcon className='h-4 w-4' />
-                                            Delete child
-                                        </Button.Danger>
+                                            <div className='grid gap-4 md:grid-cols-2'>
+                                                <label className='block text-sm text-gray-200'>
+                                                    Server name
+                                                    <input
+                                                        className={fieldClass}
+                                                        value={editName}
+                                                        onChange={(event) => setEditName(event.target.value)}
+                                                        maxLength={191}
+                                                        required
+                                                    />
+                                                </label>
+                                                <label className='block text-sm text-gray-200'>
+                                                    Description
+                                                    <input
+                                                        className={fieldClass}
+                                                        value={editDescription}
+                                                        onChange={(event) => setEditDescription(event.target.value)}
+                                                        maxLength={1000}
+                                                    />
+                                                </label>
+                                            </div>
+                                            <div className='grid gap-4 md:grid-cols-3'>
+                                                <label className='block text-sm text-gray-200'>
+                                                    Memory (MB)
+                                                    <input
+                                                        className={fieldClass}
+                                                        type='number'
+                                                        min={data.resources.reserved.memory}
+                                                        max={data.resources.remaining.memory + child.memory}
+                                                        value={editMemory}
+                                                        onChange={(event) => setEditMemory(Number(event.target.value))}
+                                                        required
+                                                    />
+                                                </label>
+                                                <label className='block text-sm text-gray-200'>
+                                                    CPU (%; zero means unlimited)
+                                                    <input
+                                                        className={fieldClass}
+                                                        type='number'
+                                                        min={data.resources.remaining.cpu < 0 ? 0 : data.resources.reserved.cpu}
+                                                        max={
+                                                            data.resources.remaining.cpu < 0
+                                                                ? undefined
+                                                                : data.resources.remaining.cpu + child.cpu
+                                                        }
+                                                        value={editCpu}
+                                                        onChange={(event) => setEditCpu(Number(event.target.value))}
+                                                        required
+                                                    />
+                                                </label>
+                                                <label className='block text-sm text-gray-200'>
+                                                    Disk (MB; zero means unlimited)
+                                                    <input
+                                                        className={fieldClass}
+                                                        type='number'
+                                                        min={data.resources.remaining.disk < 0 ? 0 : data.resources.reserved.disk}
+                                                        max={
+                                                            data.resources.remaining.disk < 0
+                                                                ? undefined
+                                                                : data.resources.remaining.disk + child.disk
+                                                        }
+                                                        value={editDisk}
+                                                        onChange={(event) => setEditDisk(Number(event.target.value))}
+                                                        required
+                                                    />
+                                                </label>
+                                            </div>
+                                            <div className='grid gap-4 md:grid-cols-3'>
+                                                {([
+                                                    ['databases', 'database_limit'],
+                                                    ['allocations', 'allocation_limit'],
+                                                    ['backups', 'backup_limit'],
+                                                ] as const).map(([feature, limitField]) => (
+                                                    <label key={feature} className='block text-sm text-gray-200'>
+                                                        {feature[0].toUpperCase() + feature.slice(1)}
+                                                        <input
+                                                            className={fieldClass}
+                                                            type='number'
+                                                            min={feature === 'allocations' ? 1 : 0}
+                                                            max={
+                                                                data.resources.remaining.feature_limits[feature] < 0
+                                                                    ? undefined
+                                                                    : data.resources.remaining.feature_limits[feature] +
+                                                                      child[limitField]
+                                                            }
+                                                            value={editFeatureLimits[feature]}
+                                                            onChange={(event) =>
+                                                                setEditFeatureLimits((current) => ({
+                                                                    ...current,
+                                                                    [feature]: Number(event.target.value),
+                                                                }))
+                                                            }
+                                                            required
+                                                        />
+                                                    </label>
+                                                ))}
+                                            </div>
+                                            <div className='flex justify-end gap-2'>
+                                                <Button type='button' disabled={working} onClick={() => setEditingChild(null)}>
+                                                    Cancel
+                                                </Button>
+                                                <Button type='submit' disabled={working || !editName.trim()}>
+                                                    {working ? 'Saving...' : 'Save changes'}
+                                                </Button>
+                                            </div>
+                                        </form>
                                     )}
                                 </div>
                             ))

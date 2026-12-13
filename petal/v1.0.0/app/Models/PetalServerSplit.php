@@ -19,6 +19,9 @@ class PetalServerSplit extends Model
         'memory',
         'cpu',
         'disk',
+        'database_limit',
+        'allocation_limit',
+        'backup_limit',
     ];
 
     protected $casts = [
@@ -28,6 +31,9 @@ class PetalServerSplit extends Model
         'memory' => 'integer',
         'cpu' => 'integer',
         'disk' => 'integer',
+        'database_limit' => 'integer',
+        'allocation_limit' => 'integer',
+        'backup_limit' => 'integer',
     ];
 
     public function parent(): BelongsTo

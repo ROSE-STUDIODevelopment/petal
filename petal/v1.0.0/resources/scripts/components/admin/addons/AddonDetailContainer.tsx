@@ -19,6 +19,11 @@ export default function AddonDetailContainer() {
     const [sidebarName, setSidebarName] = useState('');
     const [sidebarIcon, setSidebarIcon] = useState('PuzzleIcon');
     const [maxSplits, setMaxSplits] = useState(4);
+    const [reservedCpu, setReservedCpu] = useState(10);
+    const [reservedMemory, setReservedMemory] = useState(128);
+    const [reservedDisk, setReservedDisk] = useState(256);
+    const [includeDiskUsage, setIncludeDiskUsage] = useState(true);
+    const [displayReservedLimits, setDisplayReservedLimits] = useState(true);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
@@ -38,6 +43,17 @@ export default function AddonDetailContainer() {
                 setMaxSplits(
                     typeof value.settings.max_splits === 'number' ? value.settings.max_splits : 4
                 );
+                setReservedCpu(
+                    typeof value.settings.reserved_cpu === 'number' ? value.settings.reserved_cpu : 10
+                );
+                setReservedMemory(
+                    typeof value.settings.reserved_memory === 'number' ? value.settings.reserved_memory : 128
+                );
+                setReservedDisk(
+                    typeof value.settings.reserved_disk === 'number' ? value.settings.reserved_disk : 256
+                );
+                setIncludeDiskUsage(value.settings.include_disk_usage !== false);
+                setDisplayReservedLimits(value.settings.display_reserved_limits !== false);
             })
             .catch((reason) => setError(httpErrorToHuman(reason)))
             .finally(() => setLoading(false));
@@ -57,7 +73,16 @@ export default function AddonDetailContainer() {
                     ...addon.settings,
                     sidebar_name: sidebarName,
                     sidebar_icon: sidebarIcon,
-                    ...(addon.id === 'server-splitter' ? { max_splits: maxSplits } : {}),
+                    ...(addon.id === 'server-splitter'
+                        ? {
+                              max_splits: maxSplits,
+                              reserved_cpu: reservedCpu,
+                              reserved_memory: reservedMemory,
+                              reserved_disk: reservedDisk,
+                              include_disk_usage: includeDiskUsage,
+                              display_reserved_limits: displayReservedLimits,
+                          }
+                        : {}),
                 },
             });
             setAddon(value);
@@ -185,6 +210,55 @@ export default function AddonDetailContainer() {
                                     onChange={(event) => setMaxSplits(Math.max(0, Math.min(20, Number(event.target.value))))}
                                 />
                             </label>
+                            <div className='mt-5 grid gap-4 md:grid-cols-3'>
+                                <label className='block text-sm text-gray-200'>
+                                    Minimum CPU per split (%)
+                                    <input
+                                        type='number'
+                                        min={1}
+                                        max={100000}
+                                        className='mt-2 w-full rounded-component border border-gray-500 bg-gray-800 px-3 py-2 text-gray-50'
+                                        value={reservedCpu}
+                                        onChange={(event) => setReservedCpu(Math.max(1, Number(event.target.value)))}
+                                    />
+                                </label>
+                                <label className='block text-sm text-gray-200'>
+                                    Minimum memory per split (MiB)
+                                    <input
+                                        type='number'
+                                        min={1}
+                                        className='mt-2 w-full rounded-component border border-gray-500 bg-gray-800 px-3 py-2 text-gray-50'
+                                        value={reservedMemory}
+                                        onChange={(event) => setReservedMemory(Math.max(1, Number(event.target.value)))}
+                                    />
+                                </label>
+                                <label className='block text-sm text-gray-200'>
+                                    Minimum disk per split (MiB)
+                                    <input
+                                        type='number'
+                                        min={1}
+                                        className='mt-2 w-full rounded-component border border-gray-500 bg-gray-800 px-3 py-2 text-gray-50'
+                                        value={reservedDisk}
+                                        onChange={(event) => setReservedDisk(Math.max(1, Number(event.target.value)))}
+                                    />
+                                </label>
+                            </div>
+                            <div className='mt-5 space-y-4'>
+                                <Switch
+                                    name='splitter-disk-usage'
+                                    label='Include current disk usage'
+                                    description='Subtract disk already used by the parent before offering it to child servers.'
+                                    checked={includeDiskUsage}
+                                    onChange={(event) => setIncludeDiskUsage(event.target.checked)}
+                                />
+                                <Switch
+                                    name='splitter-display-reserved'
+                                    label='Display reserved resources as assigned'
+                                    description='Include the protected minimums in the dashboard’s assigned resource totals.'
+                                    checked={displayReservedLimits}
+                                    onChange={(event) => setDisplayReservedLimits(event.target.checked)}
+                                />
+                            </div>
                         </div>
                     )}
 
