@@ -40,7 +40,7 @@ class ServerSplitterController extends ClientApiController
     public function index(Request $request, Server $server): JsonResponse
     {
         $server = $this->rootServer($server);
-        $this->authorize($request, $server);
+        $this->authorizeAddonAccess($request, $server);
         $this->recoverOrphanedSplits($server);
         $server = $server->fresh();
         $resources = $this->resourceSummary($server);
@@ -101,7 +101,7 @@ class ServerSplitterController extends ClientApiController
     public function store(Request $request, Server $server): JsonResponse
     {
         $server = $this->rootServer($server);
-        $this->authorize($request, $server);
+        $this->authorizeAddonAccess($request, $server);
         if ((int) $request->user()->id !== (int) $server->owner_id) {
             abort(403, 'Only the server owner can create child servers.');
         }
@@ -242,7 +242,7 @@ class ServerSplitterController extends ClientApiController
     public function update(Request $request, Server $server, Server $child): JsonResponse
     {
         $server = $this->rootServer($server);
-        $this->authorize($request, $server);
+        $this->authorizeAddonAccess($request, $server);
         if ((int) $request->user()->id !== (int) $server->owner_id) {
             abort(403, 'Only the server owner can update child servers.');
         }
@@ -322,7 +322,7 @@ class ServerSplitterController extends ClientApiController
     public function syncSubusers(Request $request, Server $server, Server $child): JsonResponse
     {
         $server = $this->rootServer($server);
-        $this->authorize($request, $server);
+        $this->authorizeAddonAccess($request, $server);
         if ((int) $request->user()->id !== (int) $server->owner_id) {
             abort(403, 'Only the server owner can synchronize child-server users.');
         }
@@ -342,7 +342,7 @@ class ServerSplitterController extends ClientApiController
     {
         $requestedServerId = (int) $server->id;
         $server = $this->rootServer($server);
-        $this->authorize($request, $server);
+        $this->authorizeAddonAccess($request, $server);
         if ((int) $request->user()->id !== (int) $server->owner_id) {
             abort(403, 'Only the server owner can remove child servers.');
         }
@@ -598,7 +598,7 @@ class ServerSplitterController extends ClientApiController
         }
     }
 
-    private function authorize(Request $request, Server $server): void
+    private function authorizeAddonAccess(Request $request, Server $server): void
     {
         if (!$this->addons->compatible('server-splitter', $server)) {
             abort(404, 'This addon is unavailable for the current server.');
