@@ -148,7 +148,27 @@ const Link = (props: LinkItem) => {
     );
 };
 
-const Category = (props: LinkCategory) => {
+interface SidebarAddonLink {
+    id: string;
+    path: string;
+    name: string;
+    icon: React.ElementType;
+}
+
+const SidebarAddon = ({ path, name, icon: IconComponent }: SidebarAddonLink) => {
+    const buildPath = usePathBuilder();
+
+    return (
+        <NavLink to={buildPath(path, true)} className='routers_link' exact>
+            <div className='routers_link_icon'>
+                <IconComponent className='h-5 w-5' />
+            </div>
+            <span className='routers_link_title'>{name}</span>
+        </NavLink>
+    );
+};
+
+const Category = (props: LinkCategory & { addonLinks?: SidebarAddonLink[] }) => {
     const { t } = useTranslation('petal/navigation');
     const { nestId, eggId } = useServerIds();
     const permissions = (props.permission ?? []).filter((permission) => permission && permission.trim().length > 0);
@@ -171,6 +191,13 @@ const Category = (props: LinkCategory) => {
                     {props.links.map((link) => (
                         <Link key={link.name} {...link} />
                     ))}
+                    {props.addonLinks?.length ? (
+                        <Can action={'file.create'}>
+                            {props.addonLinks.map((link) => (
+                                <SidebarAddon key={link.id} {...link} />
+                            ))}
+                        </Can>
+                    ) : null}
                 </div>
             </div>
         </Can>
@@ -181,6 +208,13 @@ const Category = (props: LinkCategory) => {
                 {props.links.map((link) => (
                     <Link key={link.name} {...link} />
                 ))}
+                {props.addonLinks?.length ? (
+                    <Can action={'file.create'}>
+                        {props.addonLinks.map((link) => (
+                            <SidebarAddon key={link.id} {...link} />
+                        ))}
+                    </Can>
+                ) : null}
             </div>
         </div>
     );
@@ -228,15 +262,30 @@ export const Navigation = () => {
             return link ? { ...link, name: addon.name, icon } : null;
         })
         .filter((addon): addon is NonNullable<typeof addon> => addon !== null);
+    const hasManagementCategory = Object.values(links).some((category) => category.name === 'management');
 
     return (
         <React.Fragment>
             {Object.values(links).map((category, index) => (
-                <Category key={index} {...category} />
+                <Category
+                    key={index}
+                    {...category}
+                    addonLinks={
+                        addonsLoaded && category.name === 'management'
+                            ? visibleAddons.filter((addon) => addon.group === 'Management')
+                            : undefined
+                    }
+                />
             ))}
             {addonsLoaded && visibleAddons.length > 0 && (
                 <Can action={'file.create'}>
-                    {Array.from(new Set(visibleAddons.map((addon) => addon.group))).map((group) => (
+                    {Array.from(
+                        new Set(
+                            visibleAddons
+                                .filter((addon) => !(hasManagementCategory && addon.group === 'Management'))
+                                .map((addon) => addon.group)
+                        )
+                    ).map((group) => (
                         <div key={group} className='routers_category-wrapper'>
                             <span className='routers_category'>{group}</span>
                             <div className='routers_links'>
