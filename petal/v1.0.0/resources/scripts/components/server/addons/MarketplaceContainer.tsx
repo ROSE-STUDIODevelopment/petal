@@ -207,7 +207,13 @@ export default function MarketplaceContainer({
             setInstalled(mapped);
         } catch (reason) {
             setInstalled({});
-            setInstalledError(reason instanceof Error ? reason.message : 'Could not inspect installed files.');
+            setInstalledError(
+                isAxiosError(reason) && (reason.response?.status ?? 0) >= 500
+                    ? 'The server node could not be reached. Marketplace search still works, but installed-file status is unavailable until file access recovers.'
+                    : reason instanceof Error
+                      ? reason.message
+                      : 'Could not inspect installed files.'
+            );
         }
     };
 
@@ -235,7 +241,6 @@ export default function MarketplaceContainer({
         getServerAddon(uuid, addonId)
             .then(() => {
                 setAvailable(true);
-                void loadInstalled();
                 void search();
             })
             .catch((reason) => {
@@ -328,7 +333,6 @@ export default function MarketplaceContainer({
             if (previousFilename && previousFilename !== file.filename) {
                 await deleteFiles(uuid, targetDirectory, [previousFilename]);
             }
-            await loadInstalled();
             addFlash({
                 type: 'success',
                 key: 'server-addons',
@@ -354,7 +358,6 @@ export default function MarketplaceContainer({
             delete manifest[project.project_id];
             await saveFileContents(uuid, manifestName, JSON.stringify(manifest, null, 2));
             setInstalled(manifest);
-            await loadInstalled();
             addFlash({
                 type: 'success',
                 key: 'server-addons',
@@ -423,6 +426,9 @@ export default function MarketplaceContainer({
                             {loading ? 'Loading...' : 'Search'}
                         </Button>
                     </form>
+                    <Button type='button' className='mt-3' onClick={() => void loadInstalled()}>
+                        Check installed files
+                    </Button>
 
                     {searchError && (
                         <div className='mt-4 rounded-box border border-red-500/40 bg-red-900/20 p-4 text-sm text-red-100'>

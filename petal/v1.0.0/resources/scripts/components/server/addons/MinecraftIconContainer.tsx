@@ -11,6 +11,41 @@ import { getServerAddon } from '@/api/server/addons';
 import useFlash from '@/plugins/useFlash';
 import { httpErrorToHuman } from '@/api/http';
 
+const resizeIcon = async (file: File): Promise<File> => {
+    if (file.type !== 'image/png' || file.size > 10 * 1024 * 1024) {
+        throw new Error('Choose a PNG image no larger than 10 MB.');
+    }
+
+    const image = await createImageBitmap(file);
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 64;
+        const context = canvas.getContext('2d');
+        if (!context) {
+            throw new Error('Could not prepare the image for upload.');
+        }
+
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(image, 0, 0, 64, 64);
+
+        const blob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob((result) => {
+                if (result) {
+                    resolve(result);
+                } else {
+                    reject(new Error('Could not resize the selected image.'));
+                }
+            }, 'image/png');
+        });
+
+        return new File([blob], 'server-icon.png', { type: 'image/png' });
+    } finally {
+        image.close();
+    }
+};
+
 export default function MinecraftIconContainer() {
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
     const fileInput = useRef<HTMLInputElement>(null);
@@ -30,23 +65,12 @@ export default function MinecraftIconContainer() {
 
     const upload = async (file?: File) => {
         if (!file) return;
-        if (file.type !== 'image/png' || file.size > 1024 * 1024) {
-            addError({ key: 'server-addons', message: 'Choose a PNG image no larger than 1 MB.' });
-            return;
-        }
 
         setUploading(true);
         try {
-            const image = await createImageBitmap(file);
-            const validDimensions = image.width === 64 && image.height === 64;
-            image.close();
-            if (!validDimensions) {
-                throw new Error('Minecraft server icons must be exactly 64 by 64 pixels.');
-            }
-
+            const iconFile = await resizeIcon(file);
             if (!window.confirm('Replace the current server-icon.png with this image?')) return;
             const uploadUrl = await getFileUploadUrl(uuid);
-            const iconFile = new File([file], 'server-icon.png', { type: 'image/png' });
             await axios.post(
                 uploadUrl,
                 { files: iconFile },
@@ -83,8 +107,8 @@ export default function MinecraftIconContainer() {
                 <div className='relative m-6 max-w-2xl space-y-4 rounded-box border border-gray-500 bg-gray-700 p-5'>
                     <SpinnerOverlay visible={uploading} />
                     <p className='text-sm text-gray-300'>
-                        Select a 64 by 64 pixel PNG from your computer. It will be uploaded to the server root as
-                        <code> server-icon.png</code>.
+                        Select a PNG image (up to 10 MB). It will be resized to 64 by 64 pixels and uploaded to the
+                        server root as <code> server-icon.png</code>.
                     </p>
                     <input
                         ref={fileInput}
