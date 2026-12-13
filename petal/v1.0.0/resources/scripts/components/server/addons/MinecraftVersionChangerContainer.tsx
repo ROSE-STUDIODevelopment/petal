@@ -27,13 +27,14 @@ export default function MinecraftVersionChangerContainer() {
     const [versions, setVersions] = useState<string[]>([]);
     const [builds, setBuilds] = useState<MinecraftBuild[]>([]);
     const [jarFilename, setJarFilename] = useState('server.jar');
+    const [softwareWarning, setSoftwareWarning] = useState('');
     const [selectedSoftware, setSelectedSoftware] = useState('');
     const [selectedVersion, setSelectedVersion] = useState('');
     const [filter, setFilter] = useState('');
     const [loadingSoftware, setLoadingSoftware] = useState(true);
     const [loadingVersions, setLoadingVersions] = useState(false);
     const [loadingBuilds, setLoadingBuilds] = useState(false);
-    const [installing, setInstalling] = useState<number | null>(null);
+    const [installing, setInstalling] = useState<string | null>(null);
     const [error, setError] = useState('');
 
     useEffect(() => {
@@ -43,6 +44,7 @@ export default function MinecraftVersionChangerContainer() {
                 if (!active) return;
                 setSoftware(result.software);
                 setJarFilename(result.jarFilename);
+                setSoftwareWarning(result.warning || '');
                 setSelectedSoftware(result.software.find((item) => item.id === 'paper')?.id || result.software[0]?.id || '');
                 setAvailable(true);
             })
@@ -119,6 +121,27 @@ export default function MinecraftVersionChangerContainer() {
             addError({ key: 'server-addons', message: 'The egg does not define a safe server JAR filename.' });
             return;
         }
+        let url: string;
+        if (selectedSoftware.startsWith('mcjars-')) {
+            try {
+                const download = new URL(build.download_url || '');
+                if (
+                    download.protocol !== 'https:' ||
+                    (download.hostname !== 'mcjars.app' && !download.hostname.endsWith('.mcjars.app'))
+                ) {
+                    throw new Error('The selected build does not have a verified MCJars JAR URL.');
+                }
+                url = download.toString();
+            } catch (reason) {
+                addError({
+                    key: 'server-addons',
+                    message: reason instanceof Error ? reason.message : 'The selected build has an invalid download URL.',
+                });
+                return;
+            }
+        } else {
+            url = `https://api.papermc.io/v2/projects/${encodeURIComponent(selectedSoftware)}/versions/${encodeURIComponent(selectedVersion)}/builds/${build.build}/downloads/${encodeURIComponent(build.filename)}`;
+        }
         if (
             !window.confirm(
                 `Replace ${jarFilename} with ${build.filename} (${selectedSoftware} ${selectedVersion}, build ${build.build})? Stop the server before installing. The server.properties file, worlds, and other data are not changed.`
@@ -127,8 +150,7 @@ export default function MinecraftVersionChangerContainer() {
             return;
         }
 
-        const url = `https://api.papermc.io/v2/projects/${encodeURIComponent(selectedSoftware)}/versions/${encodeURIComponent(selectedVersion)}/builds/${build.build}/downloads/${encodeURIComponent(build.filename)}`;
-        setInstalling(build.build);
+        setInstalling(String(build.build));
         try {
             await pullFile(uuid, url, '/', jarFilename);
             addFlash({
@@ -159,8 +181,8 @@ export default function MinecraftVersionChangerContainer() {
                             <div>
                                 <h2 className='font-semibold text-gray-50'>Install a server build</h2>
                                 <p className='text-sm text-gray-300'>
-                                    Select software, a Minecraft version, and an available build from the official
-                                    PaperMC API.
+                                    Select software, a Minecraft version, and an available build from PaperMC or
+                                    MCJars.
                                 </p>
                             </div>
                         </div>
@@ -169,6 +191,12 @@ export default function MinecraftVersionChangerContainer() {
                             configuration files are left untouched; the target JAR is replaced.
                         </p>
                     </div>
+
+                    {softwareWarning && (
+                        <div className='rounded-box border border-yellow-500/40 bg-yellow-900/20 p-3 text-sm text-yellow-100'>
+                            {softwareWarning}
+                        </div>
+                    )}
 
                     <label className='relative block'>
                         <SearchIcon className='absolute left-3 top-3 h-4 w-4 text-gray-400' />
@@ -241,7 +269,9 @@ export default function MinecraftVersionChangerContainer() {
                                 <Spinner centered />
                             ) : builds.length === 0 ? (
                                 <div className='rounded-box border border-dashed border-gray-500 p-6 text-sm text-gray-300'>
-                                    Choose software and a version with published builds.
+                                    {selectedSoftware.startsWith('mcjars-')
+                                        ? 'No downloadable JAR builds are available for this software and version.'
+                                        : 'Choose software and a version with published builds.'}
                                 </div>
                             ) : (
                                 <div className='space-y-2'>
@@ -270,7 +300,7 @@ export default function MinecraftVersionChangerContainer() {
                                                 disabled={installing !== null}
                                             >
                                                 <DownloadIcon className='h-4 w-4' />
-                                                {installing === build.build ? 'Installing...' : 'Install build'}
+                                                {installing === String(build.build) ? 'Installing...' : 'Install build'}
                                             </Button>
                                         </div>
                                     ))}

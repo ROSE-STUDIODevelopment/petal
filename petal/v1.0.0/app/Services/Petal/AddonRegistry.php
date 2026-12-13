@@ -40,9 +40,19 @@ class AddonRegistry
             'description' => 'View and edit the Minecraft server.properties file.',
             'kind' => 'minecraft-server-properties',
         ],
+        'minecraft-config-editor' => [
+            'name' => 'Minecraft Config Editor',
+            'description' => 'Edit supported Minecraft server configuration files from the panel.',
+            'kind' => 'minecraft-config-editor',
+        ],
+        'minecraft-world-installer' => [
+            'name' => 'World Installer',
+            'description' => 'Browse and install Minecraft worlds from CurseForge.',
+            'kind' => 'minecraft-world-installer',
+        ],
         'minecraft-version-changer' => [
             'name' => 'Minecraft Version Changer',
-            'description' => 'Browse PaperMC server software, versions, and builds and install a selected build.',
+            'description' => 'Browse PaperMC and MCJars server software, versions, and JAR builds.',
             'kind' => 'minecraft-version-changer',
         ],
         'server-splitter' => [

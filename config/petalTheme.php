@@ -11,6 +11,7 @@ return [
         'copyright' => 'Petal',
     ],
     'license' => env('PETAL_LICENSE_KEY', ''),
+    'curseforge_api_key' => env('CURSEFORGE_API_KEY', ''),
     'preset' => env('PETAL_PRESET', 'sakura-bloom'),
     'presets' => [
         'sakura-bloom' => ['primary' => '#F06A8A', 'surface' => '#17131A', 'glass' => '#241B24', 'accent' => '#FFB3C6'],

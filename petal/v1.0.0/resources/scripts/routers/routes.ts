@@ -26,6 +26,12 @@ const ModpackDownloaderContainer = lazy(() => import('@/components/server/addons
 const DatapackDownloaderContainer = lazy(() => import('@/components/server/addons/DatapackDownloaderContainer'));
 const MinecraftIconContainer = lazy(() => import('@/components/server/addons/MinecraftIconContainer'));
 const ServerPropertiesContainer = lazy(() => import('@/components/server/addons/ServerPropertiesContainer'));
+const MinecraftConfigEditorContainer = lazy(
+    () => import('@/components/server/addons/MinecraftConfigEditorContainer')
+);
+const MinecraftWorldInstallerContainer = lazy(
+    () => import('@/components/server/addons/MinecraftWorldInstallerContainer')
+);
 const MinecraftVersionChangerContainer = lazy(
     () => import('@/components/server/addons/MinecraftVersionChangerContainer')
 );
@@ -224,6 +230,20 @@ export default {
             permission: 'file.*',
             name: undefined,
             component: ServerPropertiesContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/minecraft-config-editor',
+            permission: 'file.create',
+            name: undefined,
+            component: MinecraftConfigEditorContainer,
+            exact: true,
+        },
+        {
+            path: '/addons/world-installer',
+            permission: 'file.create',
+            name: undefined,
+            component: MinecraftWorldInstallerContainer,
             exact: true,
         },
         {

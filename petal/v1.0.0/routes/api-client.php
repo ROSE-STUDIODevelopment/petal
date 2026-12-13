@@ -86,6 +86,8 @@ Route::group([
     Route::get('/addons/server-splitter/children', [Client\Servers\ServerSplitterController::class, 'index']);
     Route::post('/addons/server-splitter/children', [Client\Servers\ServerSplitterController::class, 'store']);
     Route::delete('/addons/server-splitter/children/{child}', [Client\Servers\ServerSplitterController::class, 'destroy']);
+    Route::get('/addons/minecraft-world-installer/search', [Client\Servers\MinecraftWorldInstallerController::class, 'search']);
+    Route::get('/addons/minecraft-world-installer/projects/{project}/files', [Client\Servers\MinecraftWorldInstallerController::class, 'versions']);
     Route::get('/addons/{addon}/marketplace/search', [Client\Servers\AddonMarketplaceController::class, 'search']);
     Route::get('/addons/{addon}/marketplace/releases', [Client\Servers\AddonMarketplaceController::class, 'releases']);
     Route::get('/addons/{addon}', [Client\Servers\AddonController::class, 'show']);
