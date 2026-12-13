@@ -64,7 +64,7 @@ export default function MarketplaceContainer({
     editableDirectory = false,
 }: Props) {
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
-    const { addError, addFlash } = useFlash();
+    const { addFlash } = useFlash();
     const [available, setAvailable] = useState<boolean | null>(null);
     const [availabilityError, setAvailabilityError] = useState('');
     const [loading, setLoading] = useState(false);
@@ -72,7 +72,8 @@ export default function MarketplaceContainer({
     const [query, setQuery] = useState('');
     const [category, setCategory] = useState('');
     const [targetDirectory, setTargetDirectory] = useState(directory);
-    const [searchError, setSearchError] = useState('');
+    const [marketplaceError, setMarketplaceError] = useState('');
+    const [releaseError, setReleaseError] = useState('');
     const [installedError, setInstalledError] = useState('');
     const [projects, setProjects] = useState<MarketplaceProject[]>([]);
     const [selected, setSelected] = useState<MarketplaceProject | null>(null);
@@ -220,18 +221,15 @@ export default function MarketplaceContainer({
     const search = async (event?: FormEvent) => {
         event?.preventDefault();
         setLoading(true);
-        setSearchError('');
+        setMarketplaceError('');
+        setReleaseError('');
         setSelected(null);
         setVersions([]);
         try {
             setProjects(await searchMarketplace(uuid, addonId, query, category));
         } catch (reason) {
             setProjects([]);
-            setSearchError(reason instanceof Error ? reason.message : 'Could not search Modrinth.');
-            addError({
-                message: reason instanceof Error ? reason.message : 'Could not search Modrinth.',
-                key: 'server-addons',
-            });
+            setMarketplaceError(reason instanceof Error ? reason.message : 'Could not search Modrinth.');
         } finally {
             setLoading(false);
         }
@@ -269,14 +267,15 @@ export default function MarketplaceContainer({
     const loadVersions = async (project: MarketplaceProject) => {
         setSelected(project);
         setVersions([]);
+        setMarketplaceError('');
+        setReleaseError('');
         setLoading(true);
         try {
             setVersions(await getMarketplaceReleases(uuid, addonId, project.project_id));
         } catch (reason) {
-            addError({
-                message: reason instanceof Error ? reason.message : 'Could not load releases.',
-                key: 'server-addons',
-            });
+            const message = reason instanceof Error ? reason.message : 'Could not load releases.';
+            setReleaseError(message);
+            setMarketplaceError(`Could not load releases: ${message}`);
         } finally {
             setLoading(false);
         }
@@ -286,28 +285,26 @@ export default function MarketplaceContainer({
         if (!selected) return;
         const file = release.files.find((entry) => entry.primary) || release.files[0];
         if (!file) {
-            addError({ message: 'This release has no downloadable file.', key: 'server-addons' });
+            setMarketplaceError('This release has no downloadable file.');
             return;
         }
         if (!isSafeFilename(file.filename) || !file.filename.toLowerCase().endsWith(allowedExtension)) {
-            addError({
-                message: `This release does not contain a safe ${allowedExtension} filename.`,
-                key: 'server-addons',
-            });
+            setMarketplaceError(`This release does not contain a safe ${allowedExtension} filename.`);
             return;
         }
         let url: URL;
         try {
             url = new URL(file.url);
         } catch {
-            addError({ message: 'Modrinth returned an invalid download URL.', key: 'server-addons' });
+            setMarketplaceError('Modrinth returned an invalid download URL.');
             return;
         }
         if (url.protocol !== 'https:' || url.hostname !== 'cdn.modrinth.com') {
-            addError({ message: 'Modrinth returned an unexpected download host.', key: 'server-addons' });
+            setMarketplaceError('Modrinth returned an unexpected download host.');
             return;
         }
         setInstalling(release.id);
+        setMarketplaceError('');
         const previousFilename = installed[selected.project_id];
         try {
             await ensureTargetDirectory();
@@ -339,10 +336,7 @@ export default function MarketplaceContainer({
                 message: `${selected.title} was downloaded to ${targetDirectory}.`,
             });
         } catch (reason) {
-            addError({
-                message: reason instanceof Error ? reason.message : 'Could not download this release.',
-                key: 'server-addons',
-            });
+            setMarketplaceError(reason instanceof Error ? reason.message : 'Could not download this release.');
         } finally {
             setInstalling('');
         }
@@ -352,6 +346,7 @@ export default function MarketplaceContainer({
         const filename = installed[project.project_id];
         if (!filename) return;
         if (!window.confirm(`Remove ${project.title} from ${targetDirectory}?`)) return;
+        setMarketplaceError('');
         try {
             await deleteFiles(uuid, targetDirectory, [filename]);
             const manifest = { ...installed };
@@ -364,10 +359,7 @@ export default function MarketplaceContainer({
                 message: `${project.title} was removed.`,
             });
         } catch (reason) {
-            addError({
-                message: reason instanceof Error ? reason.message : 'Could not remove this addon.',
-                key: 'server-addons',
-            });
+            setMarketplaceError(reason instanceof Error ? reason.message : 'Could not remove this addon.');
         }
     };
 
@@ -430,20 +422,28 @@ export default function MarketplaceContainer({
                         Check installed files
                     </Button>
 
-                    {searchError && (
-                        <div className='mt-4 rounded-box border border-red-500/40 bg-red-900/20 p-4 text-sm text-red-100'>
-                            {searchError}
-                        </div>
-                    )}
-                    {installedError && (
-                        <div className='mt-4 rounded-box border border-yellow-500/40 bg-yellow-900/20 p-4 text-sm text-yellow-100'>
-                            Installed files could not be verified: {installedError}
-                        </div>
-                    )}
+                    <div
+                        role={marketplaceError || installedError ? 'alert' : 'status'}
+                        aria-live='polite'
+                        className={`mt-3 h-12 overflow-y-auto rounded-box ${
+                            marketplaceError
+                                ? 'border border-red-500/40 bg-red-900/20 p-2 text-sm text-red-100'
+                                : installedError
+                                  ? 'border border-yellow-500/40 bg-yellow-900/20 p-2 text-sm text-yellow-100'
+                                  : ''
+                        }`}
+                    >
+                        {marketplaceError && <p className='text-sm text-red-100'>{marketplaceError}</p>}
+                        {installedError && (
+                                <p className='text-sm text-yellow-100'>
+                                    Installed files could not be verified: {installedError}
+                                </p>
+                        )}
+                    </div>
 
                     {loading && projects.length === 0 ? (
                         <Spinner centered />
-                    ) : projects.length === 0 && !searchError ? (
+                    ) : projects.length === 0 && !marketplaceError ? (
                         <div className='mt-5 rounded-box border border-dashed border-gray-500 p-8 text-center text-gray-300'>
                             No Modrinth projects matched this search.
                         </div>
@@ -512,8 +512,10 @@ export default function MarketplaceContainer({
                             </p>
                             {loading ? (
                                 <Spinner centered />
-                            ) : versions.length === 0 ? (
+                            ) : versions.length === 0 && !releaseError ? (
                                 <p className='mt-5 text-sm text-gray-300'>No releases are available.</p>
+                            ) : releaseError ? (
+                                <p className='mt-5 text-sm text-gray-300'>Release lookup failed; see the message below the search bar.</p>
                             ) : (
                                 <div className='mt-4 space-y-2'>
                                     {versions.map((release) => (

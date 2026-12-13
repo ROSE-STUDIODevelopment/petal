@@ -68,7 +68,7 @@ class AddonMarketplaceController extends ClientApiController
         ]);
 
         $query = trim((string) ($data['query'] ?? ''));
-        $facets = [["project_type:{$type}"]];
+        $facets = [["all_project_types:{$type}"]];
         if (!empty($data['category'])) {
             $facets[] = ["categories:{$data['category']}"];
         }
@@ -126,7 +126,8 @@ class AddonMarketplaceController extends ClientApiController
             ],
             array_filter(
                 $payload['hits'],
-                static fn ($hit): bool => is_array($hit)
+                fn ($hit): bool => is_array($hit)
+                && $this->supportsProjectType($hit, $type)
                 && is_string($hit['project_id'] ?? null)
                 && is_string($hit['title'] ?? null)
                 && is_string($hit['description'] ?? null)
@@ -150,7 +151,7 @@ class AddonMarketplaceController extends ClientApiController
                 ->withUserAgent('Petal Theme/1.0 (+https://github.com/ROSE-STUDIODevelopment/petal)')
                 ->connectTimeout(5)
                 ->timeout(15)
-                ->get('https://api.modrinth.com/v2/project/' . rawurlencode($data['project']));
+                ->get('https://api.modrinth.com/v3/project/' . rawurlencode($data['project']));
         } catch (ConnectionException $exception) {
             Log::warning('Could not connect to Modrinth for marketplace project verification.', [
                 'addon' => $addon,
@@ -170,7 +171,11 @@ class AddonMarketplaceController extends ClientApiController
         }
 
         $projectInfo = $projectResponse->json();
-        if (!is_array($projectInfo) || ($projectInfo['project_type'] ?? null) !== $type) {
+        if (
+            !is_array($projectInfo)
+            || !is_array($projectInfo['project_types'] ?? null)
+            || !in_array($type, $projectInfo['project_types'], true)
+        ) {
             abort(422, 'The selected project is not compatible with this marketplace.');
         }
 
@@ -264,6 +269,12 @@ class AddonMarketplaceController extends ClientApiController
         }
 
         return array_values(array_filter($value, static fn ($category): bool => is_string($category) && $category !== ''));
+    }
+
+    private function supportsProjectType(array $project, string $type): bool
+    {
+        $types = $project['all_project_types'] ?? null;
+        return is_array($types) && in_array($type, $types, true);
     }
 
     private function safeHttpsUrl(mixed $value): ?string
