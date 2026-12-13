@@ -40,41 +40,6 @@ class AddonRegistry
             'description' => 'View and edit the Minecraft server.properties file.',
             'kind' => 'minecraft-server-properties',
         ],
-        'hytale-mod' => [
-            'name' => 'Hytale Mod Downloader',
-            'description' => 'Download a trusted Hytale mod file to the configured mods directory.',
-            'kind' => 'hytale-mod',
-        ],
-        'hytale-prefab' => [
-            'name' => 'Hytale Prefab Downloader',
-            'description' => 'Download a trusted Hytale prefab file to the configured prefabs directory.',
-            'kind' => 'hytale-prefab',
-        ],
-        'fivem-resource' => [
-            'name' => 'FiveM Resource Downloader',
-            'description' => 'Download a trusted FiveM resource archive to the resources directory.',
-            'kind' => 'fivem-resource',
-        ],
-        'fivem-artifact' => [
-            'name' => 'FiveM Artifact Downloader',
-            'description' => 'Download a trusted FiveM artifact archive for a manual server update.',
-            'kind' => 'fivem-artifact',
-        ],
-        'dayz-mod' => [
-            'name' => 'DayZ Mod Downloader',
-            'description' => 'Download a trusted DayZ mod archive for manual extraction and startup configuration.',
-            'kind' => 'dayz-mod',
-        ],
-        'rust-plugin' => [
-            'name' => 'Rust Plugin Downloader',
-            'description' => 'Download a trusted Rust plugin to the Oxide plugins directory.',
-            'kind' => 'rust-plugin',
-        ],
-        'palworld-mod' => [
-            'name' => 'Palworld Mod Downloader',
-            'description' => 'Download a trusted Palworld mod file to the LogicMods directory.',
-            'kind' => 'palworld-mod',
-        ],
         'minecraft-version-changer' => [
             'name' => 'Minecraft Version Changer',
             'description' => 'Browse PaperMC server software, versions, and builds and install a selected build.',

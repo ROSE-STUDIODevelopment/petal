@@ -69,7 +69,6 @@ export default function MinecraftIconContainer() {
         setUploading(true);
         try {
             const iconFile = await resizeIcon(file);
-            if (!window.confirm('Replace the current server-icon.png with this image?')) return;
             const uploadUrl = await getFileUploadUrl(uuid);
             await axios.post(
                 uploadUrl,
