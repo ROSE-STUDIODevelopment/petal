@@ -20,12 +20,7 @@ import AccountSecurityContainer from '@/components/dashboard/account/AccountSecu
 
 const FileEditContainer = lazy(() => import('@/components/server/files/FileEditContainer'));
 const ScheduleEditContainer = lazy(() => import('@/components/server/schedules/ScheduleEditContainer'));
-const PluginMarketplaceContainer = lazy(() => import('@/components/server/minecraft/plugins/PluginContainer'));
-const ModMarketplaceContainer = lazy(() => import('@/components/server/minecraft/mods/ModContainer'));
-const ModpackDownloaderContainer = lazy(() => import('@/components/server/minecraft/modpacks/ModpackContainer'));
-const DatapackDownloaderContainer = lazy(
-    () => import('@/components/server/minecraft/datapacks/DatapackContainer')
-);
+const MinecraftMarketplaceContainer = lazy(() => import('@/components/server/minecraft/MarketplaceContainer'));
 const MinecraftConfigEditorContainer = lazy(() => import('@/components/server/minecraft/config/ConfigEditorContainer'));
 const MinecraftVersionChangerContainer = lazy(() => import('@/components/server/minecraft/versions/VersionContainer'));
 const ServerSplitterContainer = lazy(() => import('@/components/server/addons/ServerSplitterContainer'));
@@ -184,31 +179,10 @@ export default {
             component: CodeEditorContainer,
         },
         {
-            path: '/addons/plugins',
+            path: '/minecraft/marketplace',
             permission: 'file.create',
             name: undefined,
-            component: PluginMarketplaceContainer,
-            exact: true,
-        },
-        {
-            path: '/addons/mods',
-            permission: 'file.create',
-            name: undefined,
-            component: ModMarketplaceContainer,
-            exact: true,
-        },
-        {
-            path: '/addons/modpacks',
-            permission: 'file.create',
-            name: undefined,
-            component: ModpackDownloaderContainer,
-            exact: true,
-        },
-        {
-            path: '/addons/datapacks',
-            permission: 'file.create',
-            name: undefined,
-            component: DatapackDownloaderContainer,
+            component: MinecraftMarketplaceContainer,
             exact: true,
         },
         {

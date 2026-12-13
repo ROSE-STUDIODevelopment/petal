@@ -133,7 +133,7 @@ export default () => {
             .finally(() => setLoading(false));
     };
     return (
-        <ServerContentBlock title={'Datapack Installer'}>
+        <ServerContentBlock title={'Marketplace'}>
             <FlashMessageRender byKey={'datapacks'} className={'mb-4'} />
             <div className={'flex flex-col md:flex-row gap-4 items-start'}>
                 {/* Sidebar */}

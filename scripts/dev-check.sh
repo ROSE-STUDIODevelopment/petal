@@ -168,13 +168,17 @@ if ($registered !== $sidebar || array_diff($sidebarPaths, $declaredRoutes) !== [
     exit(1);
 }
 $routes = file_get_contents("petal/v1.0.0/routes/api-client.php");
-if (!str_contains($routes, "AddonMarketplaceController::class, \x27search\x27") ||
-    !str_contains($routes, "AddonMarketplaceController::class, \x27releases\x27")) {
-    fwrite(STDERR, "Marketplace search and release routes are not registered.\n");
+$minecraftRoutes = file_get_contents("petal/v1.0.0/routes/api-mcpack.php");
+if (!str_contains($routes, "include __DIR__.\x27/api-mcpack.php\x27;") ||
+    !str_contains($minecraftRoutes, "/plugins") ||
+    !str_contains($minecraftRoutes, "/mods") ||
+    !str_contains($minecraftRoutes, "/modpacks") ||
+    !str_contains($minecraftRoutes, "/datapacks")) {
+    fwrite(STDERR, "Minecraft Marketplace API routes are not registered.\n");
     exit(1);
 }
 '; then
-    pass 'Addon registry, sidebar routes, and marketplace API routes match'
+    pass 'Addon registry, sidebar routes, and Minecraft Marketplace API routes match'
 else
     fail 'Addon routing is incomplete or inconsistent'
 fi

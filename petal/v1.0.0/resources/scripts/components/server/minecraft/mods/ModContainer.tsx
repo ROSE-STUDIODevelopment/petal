@@ -72,7 +72,7 @@ export default () => {
         return () => clearTimeout(delayDebounceFn);
     }, [page, provider, pageSize, search, version, loader]);
     return (
-        <ServerContentBlock title={'Mod Installer'}>
+        <ServerContentBlock title={'Marketplace'}>
             <FlashMessageRender byKey={'mods'} className={'mb-4'} />
             <div className={'flex flex-col md:flex-row gap-4 items-start'}>
                 {/* Sidebar */}

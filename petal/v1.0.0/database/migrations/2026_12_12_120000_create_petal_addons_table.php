@@ -24,10 +24,7 @@ return new class extends Migration
         }
 
         $addons = [
-            'plugin-installer',
-            'mod-installer',
-            'modpack-installer',
-            'datapack-installer',
+            'marketplace',
             'file-downloader',
             'world-installer',
             'hytale-mod',

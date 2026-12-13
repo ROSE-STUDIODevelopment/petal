@@ -10,25 +10,10 @@ use Pterodactyl\Models\Server;
 class AddonRegistry
 {
     private const CATALOG = [
-        'plugin-installer' => [
-            'name' => 'Plugin Marketplace',
-            'description' => 'Search real Modrinth plugin releases and install them into the plugins directory.',
-            'kind' => 'minecraft-plugin',
-        ],
-        'mod-installer' => [
-            'name' => 'Mod Marketplace',
-            'description' => 'Search real Modrinth mod releases and install loader-compatible files into the mods directory.',
-            'kind' => 'minecraft-mod',
-        ],
-        'modpack-installer' => [
-            'name' => 'Modpack Downloader',
-            'description' => 'Download Modrinth .mrpack modpacks for manual import and server setup.',
-            'kind' => 'minecraft-modpack',
-        ],
-        'datapack-installer' => [
-            'name' => 'Datapack Downloader',
-            'description' => 'Download Modrinth datapack ZIP archives into a configured world datapacks directory.',
-            'kind' => 'minecraft-datapack',
+        'marketplace' => [
+            'name' => 'Marketplace',
+            'description' => 'Search and install Minecraft plugins, mods, modpacks, and datapacks.',
+            'kind' => 'minecraft-marketplace',
         ],
         'minecraft-config-editor' => [
             'name' => 'Minecraft Config Editor',

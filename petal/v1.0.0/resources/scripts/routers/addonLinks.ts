@@ -5,10 +5,7 @@ export interface AddonLink {
 }
 
 export const addonLinks: AddonLink[] = [
-    { id: 'plugin-installer', path: '/addons/plugins', group: 'Minecraft' },
-    { id: 'mod-installer', path: '/addons/mods', group: 'Minecraft' },
-    { id: 'modpack-installer', path: '/addons/modpacks', group: 'Minecraft' },
-    { id: 'datapack-installer', path: '/addons/datapacks', group: 'Minecraft' },
+    { id: 'marketplace', path: '/minecraft/marketplace', group: 'Minecraft' },
     { id: 'minecraft-config-editor', path: '/minecraft/configs', group: 'Minecraft' },
     { id: 'minecraft-version-changer', path: '/minecraft/versions', group: 'Minecraft' },
     { id: 'server-splitter', path: '/addons/server-splitter', group: 'Management' },

@@ -11,39 +11,6 @@ export interface ServerAddon {
     settings: Record<string, unknown>;
 }
 
-export interface MarketplaceProject {
-    project_id: string;
-    title: string;
-    description: string;
-    slug: string;
-    icon_url?: string | null;
-    downloads: number;
-    categories?: string[];
-    project_type: string;
-}
-
-export interface MarketplaceRelease {
-    id: string;
-    name: string;
-    version_number: string;
-    files: { filename: string; url: string; primary: boolean }[];
-}
-
-export interface MinecraftSoftware {
-    id: string;
-    name: string;
-}
-
-export interface MinecraftBuild {
-    build: number | string;
-    channel: string;
-    time: string;
-    promoted: boolean;
-    filename: string;
-    sha256: string;
-    download_url?: string;
-}
-
 export interface ServerSplitChild {
     id: number;
     name: string;
@@ -121,73 +88,4 @@ export const getServerAddons = async (uuid: string): Promise<ServerAddon[]> => {
 export const getServerAddon = async (uuid: string, addon: string): Promise<ServerAddon> => {
     const { data } = await http.get(`/api/client/servers/${uuid}/addons/${encodeURIComponent(addon)}`);
     return data.addon;
-};
-
-export const searchMarketplace = async (
-    uuid: string,
-    addon: string,
-    query: string,
-    category: string
-): Promise<MarketplaceProject[]> => {
-    const { data } = await http.get(`/api/client/servers/${uuid}/addons/${encodeURIComponent(addon)}/marketplace/search`, {
-        params: { query: query.trim() || undefined, category: category || undefined },
-    });
-    if (!Array.isArray(data.hits)) {
-        throw new Error('The marketplace returned an invalid project list.');
-    }
-
-    return data.hits;
-};
-
-export const getMarketplaceReleases = async (
-    uuid: string,
-    addon: string,
-    project: string
-): Promise<MarketplaceRelease[]> => {
-    const { data } = await http.get(
-        `/api/client/servers/${uuid}/addons/${encodeURIComponent(addon)}/marketplace/releases`,
-        { params: { project } }
-    );
-    if (!Array.isArray(data.releases)) {
-        throw new Error('The marketplace returned an invalid release list.');
-    }
-
-    return data.releases;
-};
-
-export const getMinecraftSoftware = async (
-    uuid: string
-): Promise<{ software: MinecraftSoftware[]; jarFilename: string; warning?: string | null }> => {
-    const { data } = await http.get(`/api/client/servers/${uuid}/addons/minecraft-version-changer/software`);
-    if (!Array.isArray(data.software) || typeof data.jar_filename !== 'string') {
-        throw new Error('The server returned an invalid software list.');
-    }
-
-    return { software: data.software, jarFilename: data.jar_filename, warning: data.warning };
-};
-
-export const getMinecraftVersions = async (uuid: string, software: string): Promise<string[]> => {
-    const { data } = await http.get(
-        `/api/client/servers/${uuid}/addons/minecraft-version-changer/software/${encodeURIComponent(software)}/versions`
-    );
-    if (!Array.isArray(data.versions)) {
-        throw new Error('The software source returned an invalid version list.');
-    }
-
-    return data.versions;
-};
-
-export const getMinecraftBuilds = async (
-    uuid: string,
-    software: string,
-    version: string
-): Promise<MinecraftBuild[]> => {
-    const { data } = await http.get(
-        `/api/client/servers/${uuid}/addons/minecraft-version-changer/software/${encodeURIComponent(software)}/versions/${encodeURIComponent(version)}/builds`
-    );
-    if (!Array.isArray(data.builds)) {
-        throw new Error('The software source returned an invalid build list.');
-    }
-
-    return data.builds;
 };
