@@ -16,7 +16,6 @@ return new class extends Migration
 
         $addons = [
             'world-installer',
-            'minecraft-icon',
             'hytale-mod',
             'hytale-prefab',
             'fivem-resource',
@@ -53,7 +52,6 @@ return new class extends Migration
         DB::table('petal_addons')
             ->whereIn('addon', [
                 'world-installer',
-                'minecraft-icon',
                 'hytale-mod',
                 'hytale-prefab',
                 'fivem-resource',

@@ -20,21 +20,15 @@ import AccountSecurityContainer from '@/components/dashboard/account/AccountSecu
 
 const FileEditContainer = lazy(() => import('@/components/server/files/FileEditContainer'));
 const ScheduleEditContainer = lazy(() => import('@/components/server/schedules/ScheduleEditContainer'));
-const PluginMarketplaceContainer = lazy(() => import('@/components/server/addons/PluginMarketplaceContainer'));
-const ModMarketplaceContainer = lazy(() => import('@/components/server/addons/ModMarketplaceContainer'));
-const ModpackDownloaderContainer = lazy(() => import('@/components/server/addons/ModpackDownloaderContainer'));
-const DatapackDownloaderContainer = lazy(() => import('@/components/server/addons/DatapackDownloaderContainer'));
-const MinecraftIconContainer = lazy(() => import('@/components/server/addons/MinecraftIconContainer'));
-const ServerPropertiesContainer = lazy(() => import('@/components/server/addons/ServerPropertiesContainer'));
-const MinecraftConfigEditorContainer = lazy(
-    () => import('@/components/server/addons/MinecraftConfigEditorContainer')
+const PluginMarketplaceContainer = lazy(() => import('@/components/server/minecraft/plugins/PluginContainer'));
+const ModMarketplaceContainer = lazy(() => import('@/components/server/minecraft/mods/ModContainer'));
+const ModpackDownloaderContainer = lazy(() => import('@/components/server/minecraft/modpacks/ModpackContainer'));
+const DatapackDownloaderContainer = lazy(
+    () => import('@/components/server/minecraft/datapacks/DatapackContainer')
 );
-const MinecraftWorldInstallerContainer = lazy(
-    () => import('@/components/server/addons/MinecraftWorldInstallerContainer')
-);
-const MinecraftVersionChangerContainer = lazy(
-    () => import('@/components/server/addons/MinecraftVersionChangerContainer')
-);
+const MinecraftConfigEditorContainer = lazy(() => import('@/components/server/minecraft/config/ConfigEditorContainer'));
+const MinecraftWorldInstallerContainer = lazy(() => import('@/components/server/minecraft/worlds/WorldContainer'));
+const MinecraftVersionChangerContainer = lazy(() => import('@/components/server/minecraft/versions/VersionContainer'));
 const ServerSplitterContainer = lazy(() => import('@/components/server/addons/ServerSplitterContainer'));
 
 /*
@@ -219,35 +213,21 @@ export default {
             exact: true,
         },
         {
-            path: '/addons/minecraft-icon',
-            permission: 'file.create',
-            name: undefined,
-            component: MinecraftIconContainer,
-            exact: true,
-        },
-        {
-            path: '/addons/server-properties',
-            permission: 'file.*',
-            name: undefined,
-            component: ServerPropertiesContainer,
-            exact: true,
-        },
-        {
-            path: '/addons/minecraft-config-editor',
+            path: '/minecraft/configs',
             permission: 'file.create',
             name: undefined,
             component: MinecraftConfigEditorContainer,
             exact: true,
         },
         {
-            path: '/addons/world-installer',
+            path: '/minecraft/worlds',
             permission: 'file.create',
             name: undefined,
             component: MinecraftWorldInstallerContainer,
             exact: true,
         },
         {
-            path: '/addons/minecraft-version-changer',
+            path: '/minecraft/versions',
             permission: 'file.create',
             name: undefined,
             component: MinecraftVersionChangerContainer,

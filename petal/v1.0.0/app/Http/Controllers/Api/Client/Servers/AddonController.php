@@ -31,13 +31,8 @@ class AddonController extends ClientApiController
 
     public function show(Request $request, Server $server, string $addon): JsonResponse
     {
-        $allowed = $addon === 'server-properties'
-            ? $request->user()->can(Permission::ACTION_FILE_READ, $server)
-            : $request->user()->can(Permission::ACTION_FILE_CREATE, $server);
-        if (!$allowed) {
-            abort(403, $addon === 'server-properties'
-                ? 'File read permission is required to view server properties.'
-                : 'File creation permission is required to use addons.');
+        if (!$request->user()->can(Permission::ACTION_FILE_CREATE, $server)) {
+            abort(403, 'File creation permission is required to use addons.');
         }
 
         if (!$this->registry->compatible($addon, $server)) {

@@ -30,7 +30,6 @@ return new class extends Migration
             'datapack-installer',
             'file-downloader',
             'world-installer',
-            'minecraft-icon',
             'hytale-mod',
             'hytale-prefab',
             'fivem-resource',

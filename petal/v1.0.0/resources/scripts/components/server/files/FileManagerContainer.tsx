@@ -31,6 +31,7 @@ import { ChevronDownIcon } from '@heroicons/react/solid';
 import UploadFromUrl from './UploadFromUrl';
 import Tooltip from '@/components/elements/tooltip/Tooltip';
 import TrashbinDialog from './TrashbinDialog';
+import IconChangerButton from '@/components/elements/minecraft/IconChanger/IconChangerButton';
 
 interface SortButtonProps {
     label: string;
@@ -201,6 +202,7 @@ export default () => {
                                             <UploadButton className={'flex items-center gap-2'} />
                                             <UploadFolderButton className={'flex items-center gap-2'} />
                                             <UploadFromUrl className={'flex items-center gap-2'} />
+                                            <IconChangerButton className={'flex items-center gap-2'} />
                                         </div>
                                     </div>
                                     <NavLink to={`/server/${id}/files/new${window.location.hash}`}>

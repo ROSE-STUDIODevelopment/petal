@@ -30,16 +30,6 @@ class AddonRegistry
             'description' => 'Download Modrinth datapack ZIP archives into a configured world datapacks directory.',
             'kind' => 'minecraft-datapack',
         ],
-        'minecraft-icon' => [
-            'name' => 'Minecraft Server Icon',
-            'description' => 'Upload a 64 by 64 PNG server icon from your computer.',
-            'kind' => 'minecraft-icon',
-        ],
-        'server-properties' => [
-            'name' => 'Server Properties',
-            'description' => 'View and edit the Minecraft server.properties file.',
-            'kind' => 'minecraft-server-properties',
-        ],
         'minecraft-config-editor' => [
             'name' => 'Minecraft Config Editor',
             'description' => 'Edit supported Minecraft server configuration files from the panel.',

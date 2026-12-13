@@ -9,10 +9,8 @@ export const addonLinks: AddonLink[] = [
     { id: 'mod-installer', path: '/addons/mods', group: 'Minecraft' },
     { id: 'modpack-installer', path: '/addons/modpacks', group: 'Minecraft' },
     { id: 'datapack-installer', path: '/addons/datapacks', group: 'Minecraft' },
-    { id: 'minecraft-icon', path: '/addons/minecraft-icon', group: 'Minecraft' },
-    { id: 'server-properties', path: '/addons/server-properties', group: 'Minecraft' },
-    { id: 'minecraft-config-editor', path: '/addons/minecraft-config-editor', group: 'Minecraft' },
-    { id: 'minecraft-world-installer', path: '/addons/world-installer', group: 'Minecraft' },
-    { id: 'minecraft-version-changer', path: '/addons/minecraft-version-changer', group: 'Minecraft' },
+    { id: 'minecraft-config-editor', path: '/minecraft/configs', group: 'Minecraft' },
+    { id: 'minecraft-world-installer', path: '/minecraft/worlds', group: 'Minecraft' },
+    { id: 'minecraft-version-changer', path: '/minecraft/versions', group: 'Minecraft' },
     { id: 'server-splitter', path: '/addons/server-splitter', group: 'Management' },
 ];

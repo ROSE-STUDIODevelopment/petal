@@ -16,6 +16,8 @@ return new class extends Migration
         'dayz-mod',
         'rust-plugin',
         'palworld-mod',
+        'minecraft-icon',
+        'server-properties',
     ];
 
     public function up(): void
