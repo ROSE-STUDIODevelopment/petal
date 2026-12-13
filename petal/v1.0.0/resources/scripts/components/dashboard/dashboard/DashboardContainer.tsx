@@ -183,6 +183,9 @@ export default () => {
 
     const uuid = useStoreState((state) => state.user.data!.uuid);
     const rootAdmin = useStoreState((state) => state.user.data!.rootAdmin);
+    const separateServerLists = useStoreState(
+        (state: ApplicationStore) => state.settings.data!.petal.advanced.separateServerLists
+    );
     const discordId = useStoreState((state: ApplicationStore) => state.settings.data!.petal.general.discord);
     const { discordBox, socialButtons, socials } = useStoreState(
         (state: ApplicationStore) => state.settings.data!.petal.social
@@ -191,6 +194,8 @@ export default () => {
     const serverRow = useStoreState((state: ApplicationStore) => state.settings.data!.petal.components.serverRow);
 
     const [showOnlyAdmin, setShowOnlyAdmin] = usePersistedState(`${uuid}:show_all_servers`, false);
+    const showingAdminOnly = rootAdmin && separateServerLists && showOnlyAdmin;
+    const serverType = rootAdmin && !separateServerLists ? 'admin-all' : showingAdminOnly ? 'admin' : undefined;
     const [folders, setFolders] = useState<ServerFolder[]>([]);
     const [folder, setFolder] = useState<number | null>(null);
 
@@ -219,8 +224,8 @@ export default () => {
     }, []);
 
     const { data: servers, error } = useSWR<PaginatedResult<Server>>(
-        ['/api/client/servers', showOnlyAdmin && rootAdmin, page],
-        () => getServers({ page, type: showOnlyAdmin && rootAdmin ? 'admin' : undefined })
+        ['/api/client/servers', serverType, page],
+        () => getServers({ page, type: serverType })
     );
 
     const guildData = useDiscordGuildData(discordId);
@@ -336,15 +341,21 @@ export default () => {
                 <div className={`${CARD_BASE_CLASS} px-6 py-5 w-full flex items-center justify-between`}>
                     <div>
                         <p className={'text-gray-50'}>{t('welcome-back')}</p>
-                        <p className={'font-light'}>{t('all-servers-you-have-access-to')}</p>
+                        <p className={'font-light'}>
+                            {t(
+                                serverType === 'admin-all'
+                                    ? 'all-servers'
+                                    : showingAdminOnly
+                                      ? 'others-servers'
+                                      : 'all-servers-you-have-access-to'
+                            )}
+                        </p>
                     </div>
-                    {rootAdmin && (
+                    {rootAdmin && separateServerLists && (
                         <div css={tw`flex justify-end items-center`}>
-                            <p css={tw`uppercase text-xs text-neutral-400 mr-2`}>
-                                {showOnlyAdmin ? t('others-servers') : t('your-servers')}
-                            </p>
                             <Switch
                                 name={'show_all_servers'}
+                                label={showOnlyAdmin ? t('others-servers') : t('your-servers')}
                                 defaultChecked={showOnlyAdmin}
                                 onChange={() => setShowOnlyAdmin((s) => !s)}
                             />
@@ -470,7 +481,7 @@ export default () => {
                             if (items.length === 0) {
                                 return (
                                     <p css={tw`text-center text-sm text-neutral-400 lg:col-span-2 col-span-1`}>
-                                        {showOnlyAdmin
+                                        {showingAdminOnly
                                             ? t('there-are-no-servers')
                                             : t('there-are-no-servers-associated')}
                                     </p>

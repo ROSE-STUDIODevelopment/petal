@@ -31,6 +31,7 @@ interface AdvancedFormValues {
     lowResourcesAlert: boolean;
     alertLink?: string;
     dashboardPage: boolean;
+    separateServerLists: boolean;
     registration: boolean;
 
     trashbin: boolean;
@@ -91,6 +92,7 @@ export default () => {
             ipFlag: Boolean(values.ipFlag),
             lowResourcesAlert: Boolean(values.lowResourcesAlert),
             dashboardPage: Boolean(values.dashboardPage),
+            separateServerLists: Boolean(values.separateServerLists),
             registration: Boolean(values.registration),
 
             trashbin: Boolean(values.trashbin),
@@ -131,6 +133,7 @@ export default () => {
         lowResourcesAlert: Boolean(data?.lowResourcesAlert),
         alertLink: data?.alertLink ?? '',
         dashboardPage: Boolean(data?.dashboardPage),
+        separateServerLists: Boolean(data?.separateServerLists),
         registration: Boolean(data?.registration),
         trashbin: Boolean(data?.trashbin),
         gracePeriod: Number(data?.gracePeriod) ?? 7,
@@ -175,6 +178,11 @@ export default () => {
                                     name='dashboardPage'
                                     label='Dashboard Page'
                                     description='Toggle the dashbaord page off, and make Console the default page for servers.'
+                                />
+                                <SwitchField
+                                    name='separateServerLists'
+                                    label='Separate Owned and Shared Servers'
+                                    description='When enabled, root administrators can switch between their accessible servers and other servers. When disabled, both lists are combined.'
                                 />
                                 <SwitchField
                                     name='registration'

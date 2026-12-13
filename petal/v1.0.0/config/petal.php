@@ -145,6 +145,7 @@ return [
         'lowResourcesAlert' => false,
         'alertLink'         => '',
         'dashboardPage'       => true,
+        'separateServerLists' => false,
         'registration'     => false,
         'defaultMode' => 'darkmode',
         'copyright' => 'Petal',

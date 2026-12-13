@@ -355,6 +355,7 @@ class PetalConfiguration
                 'lowResourcesAlert' => filter_var($this->settings->get('settings::petal:advanced:lowResourcesAlert', false), FILTER_VALIDATE_BOOLEAN),
                 'alertLink' => (string) $this->settings->get('settings::petal:advanced:alertLink', ''),
                 'dashboardPage' => filter_var($this->settings->get('settings::petal:advanced:dashboardPage', true), FILTER_VALIDATE_BOOLEAN),
+                'separateServerLists' => filter_var($this->settings->get('settings::petal:advanced:separateServerLists', false), FILTER_VALIDATE_BOOLEAN),
                 'registration' => filter_var($this->settings->get('settings::petal:advanced:registration', false), FILTER_VALIDATE_BOOLEAN),
                 'defaultMode' => (string) $this->settings->get('settings::petal:advanced:defaultMode', 'darkmode'),
                 'copyright' => $copyright,

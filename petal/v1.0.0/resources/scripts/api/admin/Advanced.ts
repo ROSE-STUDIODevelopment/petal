@@ -12,6 +12,7 @@ export interface AdvancedSettings {
     lowResourcesAlert: boolean;
     alertLink?: string;
     dashboardPage: boolean;
+    separateServerLists: boolean;
     registration: boolean;
 
     trashbin: boolean;

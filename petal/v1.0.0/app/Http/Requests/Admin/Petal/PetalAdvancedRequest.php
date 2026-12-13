@@ -25,6 +25,7 @@ class PetalAdvancedRequest extends AdminFormRequest
             'lowResourcesAlert' => ['required', 'boolean'],
             'alertLink' => ['nullable', 'url', 'max:255'],
             'dashboardPage' => ['required', 'boolean'],
+            'separateServerLists' => ['required', 'boolean'],
             'registration' => ['required', 'boolean'],
             'defaultMode' => ['required', 'in:darkmode,lightmode'],
             'copyright' => ['required', 'string', 'max:255'],

@@ -131,6 +131,7 @@ export interface SiteSettings {
             lowResourcesAlert: boolean;
             alertLink?: string;
             dashboardPage: boolean;
+            separateServerLists: boolean;
             registration: boolean;
 
             trashbin: boolean;
