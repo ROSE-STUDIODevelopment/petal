@@ -43,19 +43,27 @@ class ServerSplitterController extends ClientApiController
         $this->authorizeAddonAccess($request, $server);
         $this->recoverOrphanedSplits($server);
         $server = $server->fresh();
+        $server->loadMissing('allocation');
         $resources = $this->resourceSummary($server);
         $children = PetalServerSplit::query()
             ->where('parent_server_id', $server->id)
-            ->with('child:id,uuid,name,description,status')
+            ->with(['child:id,uuid,name,description,status,allocation_id', 'child.allocation:id,ip,port'])
             ->orderBy('id')
             ->get()
             ->filter(static fn (PetalServerSplit $split): bool => $split->child !== null)
             ->map(static fn (PetalServerSplit $split): array => [
                 'id' => $split->child->id,
                 'uuid' => $split->child->uuid,
+                'identifier' => config('pterodactyl.features.new_server_identifiers')
+                    ? $split->child->identifier
+                    : $split->child->uuidShort,
                 'name' => $split->child->name,
                 'description' => $split->child->description,
                 'status' => $split->child->status,
+                'allocation' => $split->child->allocation === null ? null : [
+                    'ip' => $split->child->allocation->ip,
+                    'port' => $split->child->allocation->port,
+                ],
                 'memory' => $split->memory,
                 'cpu' => $split->cpu,
                 'disk' => $split->disk,
@@ -66,6 +74,15 @@ class ServerSplitterController extends ClientApiController
         $eggIds = $this->addons->splitChildEggIds((int) $server->egg_id);
 
         return response()->json([
+            'parent' => [
+                'uuid' => $server->uuid,
+                'name' => $server->name,
+                'description' => $server->description,
+                'allocation' => $server->allocation === null ? null : [
+                    'ip' => $server->allocation->ip,
+                    'port' => $server->allocation->port,
+                ],
+            ],
             'limits' => ['memory' => $server->memory, 'cpu' => $server->cpu, 'disk' => $server->disk],
             'children' => $children,
             'split_count' => PetalServerSplit::query()->where('parent_server_id', $server->id)->count(),
@@ -75,23 +92,12 @@ class ServerSplitterController extends ClientApiController
                 ->count(),
             'resources' => $resources,
             'child_eggs' => Egg::query()
-                ->with('variables')
                 ->whereIn('id', $eggIds)
                 ->orderBy('name')
                 ->get(['id', 'name'])
                 ->map(static fn (Egg $egg): array => [
                     'id' => $egg->id,
                     'name' => $egg->name,
-                    'variables' => $egg->variables
-                        ->filter(static fn ($variable): bool => (bool) $variable->user_viewable)
-                        ->map(static fn ($variable): array => [
-                        'name' => $variable->name,
-                        'env_variable' => $variable->env_variable,
-                        'description' => $variable->description,
-                        'default_value' => $variable->default_value ?? '',
-                        'user_editable' => $variable->user_editable,
-                        'required' => $variable->required,
-                    ])->values(),
                 ]),
             'max_splits' => $this->maxSplits(),
             'can_manage' => (int) $request->user()->id === (int) $server->owner_id,
@@ -120,8 +126,12 @@ class ServerSplitterController extends ClientApiController
             'feature_limits.backups' => ['sometimes', 'integer', 'min:0', 'max:100000'],
             'sync_subusers' => ['sometimes', 'boolean'],
             'environment' => ['sometimes', 'array', 'max:100'],
-            'environment.*' => ['nullable', 'string', 'max:1000'],
         ]);
+        if ($request->exists('environment')) {
+            throw ValidationException::withMessages([
+                'environment' => ['Startup variables cannot be customized when creating a child server.'],
+            ]);
+        }
         if (!in_array((int) $data['egg_id'], $this->addons->splitChildEggIds((int) $server->egg_id), true)) {
             abort(422, 'The selected egg is not enabled for child servers.');
         }
@@ -182,18 +192,6 @@ class ServerSplitterController extends ClientApiController
             $environment = [];
             foreach ($egg->variables as $variable) {
                 $environment[$variable->env_variable] = $variable->default_value ?? '';
-            }
-            $editableVariables = $egg->variables
-                ->filter(static fn ($variable): bool => (bool) $variable->user_editable)
-                ->keyBy('env_variable');
-            $submittedEnvironment = $data['environment'] ?? [];
-            if (array_diff(array_keys($submittedEnvironment), $editableVariables->keys()->all()) !== []) {
-                throw ValidationException::withMessages([
-                    'environment' => ['Only user-editable variables for the selected egg can be changed.'],
-                ]);
-            }
-            foreach ($submittedEnvironment as $key => $value) {
-                $environment[$key] = $value ?? '';
             }
             $child = $this->creation->handle([
                 'name' => $data['name'],

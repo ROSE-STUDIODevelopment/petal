@@ -14,9 +14,11 @@ export interface ServerAddon {
 export interface ServerSplitChild {
     id: number;
     uuid: string;
+    identifier: string;
     name: string;
     description: string | null;
     status: string | null;
+    allocation: { ip: string; port: number } | null;
     memory: number;
     cpu: number;
     disk: number;
@@ -26,6 +28,12 @@ export interface ServerSplitChild {
 }
 
 export interface ServerSplitterData {
+    parent: {
+        uuid: string;
+        name: string;
+        description: string | null;
+        allocation: { ip: string; port: number } | null;
+    };
     limits: { memory: number; cpu: number; disk: number };
     resources: {
         total: {
@@ -54,14 +62,6 @@ export interface ServerSplitterData {
     child_eggs: {
         id: number;
         name: string;
-        variables: {
-            name: string;
-            env_variable: string;
-            description: string | null;
-            default_value: string;
-            user_editable: boolean;
-            required: boolean;
-        }[];
     }[];
     max_splits: number;
     can_manage: boolean;
@@ -70,6 +70,7 @@ export interface ServerSplitterData {
 export const getServerSplits = async (uuid: string): Promise<ServerSplitterData> => {
     const { data } = await http.get(`/api/client/servers/${uuid}/addons/server-splitter/children`);
     if (
+        !data.parent ||
         !data.limits ||
         !data.resources?.total ||
         !data.resources?.remaining ||
@@ -100,7 +101,6 @@ export const createServerSplit = async (
         disk: number;
         feature_limits?: { databases: number; allocations: number; backups: number };
         sync_subusers?: boolean;
-        environment: Record<string, string>;
     }
 ): Promise<void> => {
     await http.post(`/api/client/servers/${uuid}/addons/server-splitter/children`, input);
