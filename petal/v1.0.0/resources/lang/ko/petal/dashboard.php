@@ -11,7 +11,6 @@ return [
     'check-server-status' => '서버 상태 확인',
     'welcome-back' => '다시 환영합니다',
     'all-servers-you-have-access-to' => '여기에서 액세스할 수 있는 모든 서버를 볼 수 있습니다.',
-    'all-servers' => '모든 서버',
     'your-servers' => '내 서버',
     'others-servers' => '다른 서버',
     'there-are-no-servers' => '표시할 다른 서버가 없습니다.',

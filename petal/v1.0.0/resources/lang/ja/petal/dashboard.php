@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'サーバーステータスを確認',
     'welcome-back' => 'お帰りなさい',
     'all-servers-you-have-access-to' => 'アクセスできるすべてのサーバーをここで確認できます。',
-    'all-servers' => 'すべてのサーバー',
     'your-servers' => 'あなたのサーバー',
     'others-servers' => 'その他のサーバー',
     'there-are-no-servers' => '表示するサーバーは他にありません。',

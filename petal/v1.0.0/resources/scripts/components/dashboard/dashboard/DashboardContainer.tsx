@@ -341,15 +341,11 @@ export default () => {
                 <div className={`${CARD_BASE_CLASS} px-6 py-5 w-full flex items-center justify-between`}>
                     <div>
                         <p className={'text-gray-50'}>{t('welcome-back')}</p>
-                        <p className={'font-light'}>
-                            {t(
-                                serverType === 'admin-all'
-                                    ? 'all-servers'
-                                    : showingAdminOnly
-                                      ? 'others-servers'
-                                      : 'all-servers-you-have-access-to'
-                            )}
-                        </p>
+                        {serverType !== 'admin-all' && (
+                            <p className={'font-light'}>
+                                {t(showingAdminOnly ? 'others-servers' : 'all-servers-you-have-access-to')}
+                            </p>
+                        )}
                     </div>
                     {rootAdmin && separateServerLists && (
                         <div css={tw`flex justify-end items-center`}>

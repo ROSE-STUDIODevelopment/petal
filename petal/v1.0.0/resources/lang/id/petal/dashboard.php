@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Periksa status server',
     'welcome-back' => 'Selamat kembali',
     'all-servers-you-have-access-to' => 'Di sini Anda dapat melihat semua server yang Anda miliki akses.',
-    'all-servers' => 'Semua server',
     'your-servers' => 'Server Anda',
     'others-servers' => 'Server lainnya',
     'there-are-no-servers' => 'Tidak ada server lain untuk ditampilkan.',

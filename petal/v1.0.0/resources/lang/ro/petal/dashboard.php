@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Verifica statusul server-ului',
     'welcome-back' => 'Bine ai revenit',
     'all-servers-you-have-access-to' => 'Aici poti vedea toate serverele la care ai acces.',
-    'all-servers' => 'Toate serverele',
     'your-servers' => 'Serverele tale',
     'others-servers' => 'Alte servere',
     'there-are-no-servers' => 'Nu sunt alte servere pe care le poti vedea.',

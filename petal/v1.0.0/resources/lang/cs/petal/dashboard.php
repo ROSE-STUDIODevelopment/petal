@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Zkontrolujte stav serveru',
     'welcome-back' => 'Výtejte zpět',
     'all-servers-you-have-access-to' => 'Zde uvidíte všechny servery ke kterým  máte přístup.',
-    'all-servers' => 'Všechny servery',
     'your-servers' => 'Vaše servery',
     'others-servers' => 'Ostatní servery',
     'there-are-no-servers' => 'Nejsou zde žádné jiné servery.',

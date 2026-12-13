@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Kiểm tra trạng thái máy chủ',
     'welcome-back' => 'Chào mừng trở lại',
     'all-servers-you-have-access-to' => 'Tại đây bạn có thể thấy tất cả các máy chủ mà bạn có quyền truy cập.',
-    'all-servers' => 'Tất cả máy chủ',
     'your-servers' => 'Máy chủ của bạn',
     'others-servers' => 'Máy chủ khác',
     'there-are-no-servers' => 'Không có máy chủ nào khác để hiển thị.',

@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Server status check karo',
     'welcome-back' => 'Welcome back',
     'all-servers-you-have-access-to' => 'Yahan aap sab servers dekh sakte ho jinke liye aapke paas access hai.',
-    'all-servers' => 'Sabhi servers',
     'your-servers' => 'Aapke servers',
     'others-servers' => 'Dusre servers',
     'there-are-no-servers' => 'Dikhane ke liye koi aur server available nahi hai.',

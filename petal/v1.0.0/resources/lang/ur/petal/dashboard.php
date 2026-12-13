@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'سرور کی حالت چیک کریں',
     'welcome-back' => 'خوش آمدید واپس',
     'all-servers-you-have-access-to' => 'یہاں آپ اپنے دسترس حاصل کردہ تمام سرورز دیکھ سکتے ہیں۔',
-    'all-servers' => 'تمام سرورز',
     'your-servers' => 'آپ کے سرورز',
     'others-servers' => 'دیگر سرورز',
     'there-are-no-servers' => 'کوئی دوسرے سرور دکھانے کے لئے موجود نہیں ہیں۔',

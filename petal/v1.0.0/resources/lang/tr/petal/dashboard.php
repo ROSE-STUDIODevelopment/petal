@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Sunucu Durumunu Kontrol Et',
     'welcome-back' => 'Tekrar Hoş Geldiniz',
     'all-servers-you-have-access-to' => 'Burada erişiminiz olan tüm sunucuları görebilirsiniz.',
-    'all-servers' => 'Tüm sunucular',
     'your-servers' => 'Sunucularınız',
     'others-servers' => 'Diğer Sunucular',
     'there-are-no-servers' => 'Gösterilecek başka sunucu yok.',

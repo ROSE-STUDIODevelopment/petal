@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Kontrollera serverstatus',
     'welcome-back' => 'Välkommen tillbaka',
     'all-servers-you-have-access-to' => 'Här kan du se alla servrar du har tillgång till.',
-    'all-servers' => 'Alla servrar',
     'your-servers' => 'Dina servrar',
     'others-servers' => 'Andras servrar',
     'there-are-no-servers' => 'Det finns inga andra servrar att visa.',

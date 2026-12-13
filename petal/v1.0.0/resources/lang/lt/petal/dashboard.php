@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Patikrinti serverio būseną',
     'welcome-back' => 'Sveiki sugrįžę',
     'all-servers-you-have-access-to' => 'Čia matote visus serverius, prie kurių turite prieigą.',
-    'all-servers' => 'Visi serveriai',
     'your-servers' => 'Jūsų serveriai',
     'others-servers' => 'Kiti serveriai',
     'there-are-no-servers' => 'Nėra kitų serverių, kuriuos būtų galima rodyti.',

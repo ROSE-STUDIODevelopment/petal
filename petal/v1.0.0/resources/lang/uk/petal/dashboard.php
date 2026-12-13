@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Перевірте статус сервера',
     'welcome-back' => 'Ласкаво просимо',
     'all-servers-you-have-access-to' => 'Тут ви можете бачити всі сервери, до яких у вас є доступ.',
-    'all-servers' => 'Усі сервери',
     'your-servers' => 'Ваші сервери',
     'others-servers' => 'Інші сервери',
     'there-are-no-servers' => 'Немає інших серверів для відображення.',

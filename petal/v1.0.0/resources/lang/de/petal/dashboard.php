@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'Serverstatus prüfen',
     'welcome-back' => 'Willkommen zurück',
     'all-servers-you-have-access-to' => 'Hier kannst du alle Server sehen, auf die du Zugriff hast.',
-    'all-servers' => 'Alle Server',
     'your-servers' => 'Deine Server',
     'others-servers' => 'Andere Server',
     'there-are-no-servers' => 'Es gibt keine anderen Server, die angezeigt werden können.',

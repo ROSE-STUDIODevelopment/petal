@@ -11,7 +11,6 @@ return [
     'check-server-status' => 'सर्वर स्थिति जाँचें',
     'welcome-back' => 'वापसी पर स्वागत है',
     'all-servers-you-have-access-to' => 'यहाँ आप उन सभी सर्वरों को देख सकते हैं जिन तक आपकी पहुँच है।',
-    'all-servers' => 'सभी सर्वर',
     'your-servers' => 'आपके सर्वर',
     'others-servers' => 'अन्य सर्वर',
     'there-are-no-servers' => 'दिखाने के लिए कोई अन्य सर्वर उपलब्ध नहीं हैं।',
