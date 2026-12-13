@@ -145,15 +145,24 @@ export default function MarketplaceContainer({
     const loadInstalled = async () => {
         setInstalledError('');
         try {
-            let files;
-            try {
-                files = await loadDirectory(uuid, targetDirectory);
-            } catch (reason) {
-                if (isAxiosError(reason) && reason.response?.status === 404) {
+            const safePath = normalizeDirectory(targetDirectory);
+            if (safePath === null || safePath !== targetDirectory) {
+                throw new Error('Enter a valid server directory path.');
+            }
+
+            const segments = safePath.split('/').filter(Boolean);
+            let currentDirectory = '/';
+            let files = await loadDirectory(uuid, currentDirectory);
+            for (const segment of segments) {
+                const directory = files.find(
+                    (entry) => !entry.isFile && !entry.isSymlink && entry.name === segment
+                );
+                if (!directory) {
                     setInstalled({});
                     return;
                 }
-                throw reason;
+                currentDirectory = currentDirectory === '/' ? `/${segment}` : `${currentDirectory}/${segment}`;
+                files = await loadDirectory(uuid, currentDirectory);
             }
             const manifestFiles = new Set(
                 files
@@ -395,7 +404,7 @@ export default function MarketplaceContainer({
                             className={inputClass}
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder='Search real Modrinth projects'
+                            placeholder='Search Modrinth projects'
                             maxLength={100}
                         />
                         <select
@@ -428,11 +437,11 @@ export default function MarketplaceContainer({
 
                     {loading && projects.length === 0 ? (
                         <Spinner centered />
-                    ) : projects.length === 0 ? (
+                    ) : projects.length === 0 && !searchError ? (
                         <div className='mt-5 rounded-box border border-dashed border-gray-500 p-8 text-center text-gray-300'>
-                            No projects matched this search.
+                            No Modrinth projects matched this search.
                         </div>
-                    ) : (
+                    ) : projects.length > 0 ? (
                         <div className='mt-5 grid gap-3 md:grid-cols-2'>
                             {projects.map((project) => {
                                 const isInstalled = Boolean(installed[project.project_id]);
@@ -485,7 +494,7 @@ export default function MarketplaceContainer({
                                 );
                             })}
                         </div>
-                    )}
+                    ) : null}
                 </section>
 
                 <aside className='rounded-box border border-gray-500 bg-gray-700 p-5'>
