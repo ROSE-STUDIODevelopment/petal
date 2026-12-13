@@ -113,15 +113,27 @@ class AddonMarketplaceController extends ClientApiController
             return response()->json(['error' => 'The Modrinth marketplace returned invalid data.'], 502);
         }
 
-        $hits = array_values(array_filter(
-            $payload['hits'],
-            fn ($hit): bool => is_array($hit)
+        $hits = array_values(array_map(
+            fn (array $hit): array => [
+                'project_id' => $hit['project_id'],
+                'title' => $hit['title'],
+                'description' => $hit['description'],
+                'slug' => $hit['slug'],
+                'icon_url' => $this->safeHttpsUrl($hit['icon_url'] ?? null),
+                'downloads' => (int) $hit['downloads'],
+                'categories' => $this->categories($hit['categories'] ?? []),
+                'project_type' => $type,
+            ],
+            array_filter(
+                $payload['hits'],
+                fn ($hit): bool => is_array($hit)
                 && ($hit['project_type'] ?? null) === $type
                 && is_string($hit['project_id'] ?? null)
                 && is_string($hit['title'] ?? null)
                 && is_string($hit['description'] ?? null)
                 && is_string($hit['slug'] ?? null)
                 && is_numeric($hit['downloads'] ?? null)
+            )
         ));
 
         return response()->json(['hits' => $hits]);
@@ -129,10 +141,39 @@ class AddonMarketplaceController extends ClientApiController
 
     public function releases(Request $request, Server $server, string $addon): JsonResponse
     {
-        $this->authorizeMarketplace($request, $server, $addon);
+        $type = $this->authorizeMarketplace($request, $server, $addon);
         $data = $request->validate([
             'project' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]+$/'],
         ]);
+
+        try {
+            $projectResponse = Http::acceptJson()
+                ->withUserAgent('Petal Theme/1.0 (+https://github.com/ROSE-STUDIODevelopment/petal)')
+                ->connectTimeout(5)
+                ->timeout(15)
+                ->get('https://api.modrinth.com/v2/project/' . rawurlencode($data['project']));
+        } catch (ConnectionException $exception) {
+            Log::warning('Could not connect to Modrinth for marketplace project verification.', [
+                'addon' => $addon,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return response()->json(['error' => 'The Modrinth marketplace is temporarily unavailable.'], 502);
+        }
+
+        if (!$projectResponse->successful()) {
+            Log::warning('Modrinth marketplace project verification failed.', [
+                'addon' => $addon,
+                'status' => $projectResponse->status(),
+            ]);
+
+            return response()->json(['error' => 'The requested Modrinth project is unavailable.'], 502);
+        }
+
+        $projectInfo = $projectResponse->json();
+        if (!is_array($projectInfo) || ($projectInfo['project_type'] ?? null) !== $type) {
+            abort(422, 'The selected project is not compatible with this marketplace.');
+        }
 
         try {
             $response = Http::acceptJson()
@@ -165,13 +206,39 @@ class AddonMarketplaceController extends ClientApiController
             return response()->json(['error' => 'Modrinth returned invalid release data.'], 502);
         }
 
-        $validReleases = array_values(array_filter(
-            $releases,
-            fn ($release): bool => is_array($release)
+        $validReleases = array_values(array_map(
+            fn (array $release): array => [
+                'id' => $release['id'],
+                'name' => $release['name'],
+                'version_number' => $release['version_number'],
+                'files' => array_values(array_filter(array_map(function ($file): ?array {
+                    if (!is_array($file) || !is_string($file['filename'] ?? null)) {
+                        return null;
+                    }
+                    $url = $this->safeCdnUrl($file['url'] ?? null);
+                    if ($url === null) {
+                        return null;
+                    }
+
+                    return [
+                        'filename' => $file['filename'],
+                        'url' => $url,
+                        'primary' => (bool) ($file['primary'] ?? false),
+                    ];
+                }, $release['files']), static fn ($file): bool => $file !== null)),
+            ],
+            array_filter(
+                $releases,
+                fn ($release): bool => is_array($release)
                 && is_string($release['id'] ?? null)
+                && (!isset($release['project_id']) || $release['project_id'] === $data['project'])
                 && is_string($release['name'] ?? null)
                 && is_string($release['version_number'] ?? null)
                 && is_array($release['files'] ?? null)
+                && array_filter($release['files'], fn ($file): bool => is_array($file)
+                    && is_string($file['filename'] ?? null)
+                    && $this->safeCdnUrl($file['url'] ?? null) !== null) !== []
+            )
         ));
 
         return response()->json(['releases' => $validReleases]);
@@ -189,5 +256,47 @@ class AddonMarketplaceController extends ClientApiController
         }
 
         return $type;
+    }
+
+    private function categories(mixed $value): array
+    {
+        if (!is_array($value)) {
+            return [];
+        }
+
+        return array_values(array_filter($value, static fn ($category): bool => is_string($category) && $category !== ''));
+    }
+
+    private function safeHttpsUrl(mixed $value): ?string
+    {
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $parts = parse_url($value);
+        if (
+            !is_array($parts)
+            || strtolower($parts['scheme'] ?? '') !== 'https'
+            || !is_string($parts['host'] ?? null)
+            || (isset($parts['port']) && $parts['port'] !== 443)
+            || isset($parts['user'])
+            || isset($parts['pass'])
+        ) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    private function safeCdnUrl(mixed $value): ?string
+    {
+        $url = $this->safeHttpsUrl($value);
+        if ($url === null) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+
+        return strtolower($parts['host'] ?? '') === 'cdn.modrinth.com' ? $url : null;
     }
 }

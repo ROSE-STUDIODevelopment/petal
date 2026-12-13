@@ -14,9 +14,41 @@ import Can from '@/components/elements/Can';
 import { LinkCategory, LinkItem } from '@/api/admin/Link';
 import { useTranslation } from 'react-i18next';
 import { StarIcon } from '@heroicons/react/solid';
-import { PuzzleIcon } from '@heroicons/react/outline';
+import {
+    AdjustmentsIcon,
+    CloudDownloadIcon,
+    CogIcon,
+    CodeIcon,
+    CubeIcon,
+    DatabaseIcon,
+    DownloadIcon,
+    GlobeIcon,
+    LightningBoltIcon,
+    PhotographIcon,
+    PuzzleIcon,
+    ServerIcon,
+    ShieldCheckIcon,
+    TerminalIcon,
+} from '@heroicons/react/outline';
 import { getServerAddons, ServerAddon } from '@/api/server/addons';
 import { addonLinks } from '@/routers/addonLinks';
+
+const addonIcons = {
+    PuzzleIcon,
+    AdjustmentsIcon,
+    CubeIcon,
+    DownloadIcon,
+    TerminalIcon,
+    CogIcon,
+    GlobeIcon,
+    ServerIcon,
+    DatabaseIcon,
+    CodeIcon,
+    ShieldCheckIcon,
+    PhotographIcon,
+    CloudDownloadIcon,
+    LightningBoltIcon,
+};
 
 const shouldDisplayRoute = (route: any, nestId?: number, eggId?: number): boolean => {
     const hasNestMatch = route.nestIds?.includes(nestId ?? 0) || route.nestId === nestId;
@@ -156,6 +188,7 @@ const Category = (props: LinkCategory) => {
 
 export const Navigation = () => {
     const { t } = useTranslation('petal/navigation');
+    const { nestId, eggId } = useServerIds();
     const links = useStoreState((state: ApplicationStore) => state.settings.data?.petal?.links ?? {});
     const uuid = ServerContext.useStoreState((state) => state.server.data?.uuid);
     const buildPath = usePathBuilder();
@@ -183,12 +216,16 @@ export const Navigation = () => {
         return () => {
             active = false;
         };
-    }, [uuid]);
+    }, [uuid, nestId, eggId]);
 
     const visibleAddons = addons
         .map((addon) => {
             const link = addonLinks.find((item) => item.id === addon.id);
-            return link ? { ...link, name: addon.name } : null;
+            const iconName = addon.settings.sidebar_icon;
+            const icon = typeof iconName === 'string' && Object.prototype.hasOwnProperty.call(addonIcons, iconName)
+                ? addonIcons[iconName as keyof typeof addonIcons]
+                : PuzzleIcon;
+            return link ? { ...link, name: addon.name, icon } : null;
         })
         .filter((addon): addon is NonNullable<typeof addon> => addon !== null);
 
@@ -199,12 +236,6 @@ export const Navigation = () => {
             ))}
             {addonsLoaded && visibleAddons.length > 0 && (
                 <Can action={'file.create'}>
-                    <NavLink to={buildPath('/addons', true)} className='routers_link' exact>
-                        <div className='routers_link_icon'>
-                            <PuzzleIcon className='h-5 w-5' />
-                        </div>
-                        <span className='routers_link_title'>{t('addons')}</span>
-                    </NavLink>
                     {Array.from(new Set(visibleAddons.map((addon) => addon.group))).map((group) => (
                         <div key={group} className='routers_category-wrapper'>
                             <span className='routers_category'>{group}</span>
@@ -219,7 +250,7 @@ export const Navigation = () => {
                                             exact
                                         >
                                             <div className='routers_link_icon'>
-                                                <PuzzleIcon className='h-5 w-5' />
+                                                <addon.icon className='h-5 w-5' />
                                             </div>
                                             <span className='routers_link_title'>{addon.name}</span>
                                         </NavLink>
@@ -264,7 +295,7 @@ export const ComponentLoader = () => {
         return () => {
             active = false;
         };
-    }, [uuid]);
+    }, [uuid, nestId, eggId]);
 
     const canShowWithTier = (routePath: string): boolean => {
         const link = Object.values(links ?? {})
@@ -285,13 +316,6 @@ export const ComponentLoader = () => {
                     if (!shouldDisplayRoute(route, nestId, eggId)) return null;
                     if (route.path === '/' && !dashboardPage) return null;
                     const addon = addonLinks.find((item) => item.path === route.path);
-                    if (route.path === '/addons' && (!addonsLoaded || enabledAddonIds.size === 0)) {
-                        return addonsLoaded ? null : (
-                            <Route key={route.path} path={buildPath(route.path)} exact>
-                                <Spinner centered />
-                            </Route>
-                        );
-                    }
                     if (addon && (!addonsLoaded || !enabledAddonIds.has(addon.id))) {
                         return addonsLoaded ? null : (
                             <Route key={route.path} path={buildPath(route.path)} exact>

@@ -83,14 +83,15 @@ Route::group([
     Route::get('/activity', Client\Servers\ActivityLogController::class)->name('api:client:server.activity');
     Route::get('/subscription', Client\Servers\GetSubscriptionController::class)->name('api:client:server.subscription');
     Route::get('/addons', [Client\Servers\AddonController::class, 'index']);
+    Route::get('/addons/server-splitter/children', [Client\Servers\ServerSplitterController::class, 'index']);
+    Route::post('/addons/server-splitter/children', [Client\Servers\ServerSplitterController::class, 'store']);
+    Route::delete('/addons/server-splitter/children/{child}', [Client\Servers\ServerSplitterController::class, 'destroy']);
     Route::get('/addons/{addon}/marketplace/search', [Client\Servers\AddonMarketplaceController::class, 'search']);
     Route::get('/addons/{addon}/marketplace/releases', [Client\Servers\AddonMarketplaceController::class, 'releases']);
     Route::get('/addons/{addon}', [Client\Servers\AddonController::class, 'show']);
-    Route::get('/addons/version-switcher/variables', [Client\Servers\VersionSwitcherController::class, 'index']);
-    Route::put('/addons/version-switcher/variables', [Client\Servers\VersionSwitcherController::class, 'update']);
-    Route::get('/addons/egg-switcher/eggs', [Client\Servers\EggSwitcherController::class, 'index']);
-    Route::put('/addons/egg-switcher/eggs', [Client\Servers\EggSwitcherController::class, 'update']);
-    Route::post('/addons/server-duplicator', [Client\Servers\ServerDuplicatorController::class, 'store']);
+    Route::get('/addons/minecraft-version-changer/software', [Client\Servers\MinecraftVersionController::class, 'software']);
+    Route::get('/addons/minecraft-version-changer/software/{software}/versions', [Client\Servers\MinecraftVersionController::class, 'versions']);
+    Route::get('/addons/minecraft-version-changer/software/{software}/versions/{version}/builds', [Client\Servers\MinecraftVersionController::class, 'builds']);
 
     Route::post('/command', [Client\Servers\CommandController::class, 'index']);
     Route::post('/power', [Client\Servers\PowerController::class, 'index']);

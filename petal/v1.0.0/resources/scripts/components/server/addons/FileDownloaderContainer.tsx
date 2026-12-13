@@ -7,6 +7,7 @@ import { ServerContext } from '@/state/server';
 import pullFile from '@/api/server/files/pullFile';
 import useFlash from '@/plugins/useFlash';
 import { getServerAddon } from '@/api/server/addons';
+import { httpErrorToHuman } from '@/api/http';
 
 const inputClass =
     'w-full rounded-component border border-gray-500 bg-gray-700 px-3 py-2 text-gray-50 placeholder-gray-300 focus:border-petal focus:outline-none';
@@ -27,25 +28,26 @@ const isSafeFilename = (value: string): boolean =>
     !/[\\/\u0000-\u001f\u007f]/.test(value);
 
 interface Props {
-    addonId?: string;
-    title?: string;
-    defaultDirectory?: string;
-    description?: string;
-    filenamePlaceholder?: string;
+    addonId: string;
+    title: string;
+    defaultDirectory: string;
+    description: string;
+    filenamePlaceholder: string;
     forcedFilename?: string;
 }
 
 export default function FileDownloaderContainer({
-    addonId = 'file-downloader',
-    title = 'Trusted File Downloader',
-    defaultDirectory = '/',
-    description = 'Download a trusted direct HTTPS file to a server directory. Files are downloaded as-is and are never extracted or executed automatically.',
-    filenamePlaceholder = 'file.zip',
+    addonId,
+    title,
+    defaultDirectory,
+    description,
+    filenamePlaceholder,
     forcedFilename,
-}: Props = {}) {
+}: Props) {
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
     const { addError, addFlash } = useFlash();
     const [available, setAvailable] = useState<boolean | null>(null);
+    const [availabilityError, setAvailabilityError] = useState('');
     const [url, setUrl] = useState('');
     const [directory, setDirectory] = useState(defaultDirectory);
     const [filename, setFilename] = useState('');
@@ -54,7 +56,10 @@ export default function FileDownloaderContainer({
     useEffect(() => {
         getServerAddon(uuid, addonId)
             .then(() => setAvailable(true))
-            .catch(() => setAvailable(false));
+            .catch((reason) => {
+                setAvailable(false);
+                setAvailabilityError(httpErrorToHuman(reason));
+            });
     }, [uuid, addonId]);
 
     const submit = async (event: FormEvent) => {
@@ -97,7 +102,7 @@ export default function FileDownloaderContainer({
         return (
             <ServerContentBlock title={title} icon={CloudDownloadIcon} showFlashKey='server-addons'>
                 <div className='m-6 rounded-box border border-dashed border-gray-500 p-8 text-center text-gray-300'>
-                    This addon is disabled or incompatible with this server.
+                    {availabilityError || 'This addon is disabled or incompatible with this server.'}
                 </div>
             </ServerContentBlock>
         );

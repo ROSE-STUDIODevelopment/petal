@@ -51,6 +51,23 @@
         </div>
     </div>
 </form>
+<div class="row">
+    <div class="col-xs-12">
+        <div class="box">
+            <div class="box-header with-border">
+                <h3 class="box-title">Petal Addons</h3>
+            </div>
+            <div class="box-body">
+                <p class="text-muted">Choose which globally enabled Petal addons are available to servers using this egg. Globally disabled addons remain unavailable.</p>
+                <div id="petal-egg-addons-status" class="text-muted">Loading addon settings...</div>
+                <div id="petal-egg-addons-list" class="row"></div>
+            </div>
+            <div class="box-footer">
+                <button id="petal-egg-addons-save" type="button" class="btn btn-primary btn-sm pull-right" disabled>Save addon settings</button>
+            </div>
+        </div>
+    </div>
+</div>
 <form action="{{ route('admin.nests.egg.view', $egg->id) }}" method="POST">
     <div class="row">
         <div class="col-xs-12">
@@ -201,6 +218,135 @@
 @section('footer-scripts')
     @parent
     <script>
+    (function () {
+        var endpoint = @json(route('admin.petal.egg.addons', ['egg' => $egg->id]));
+        var list = document.getElementById('petal-egg-addons-list');
+        var status = document.getElementById('petal-egg-addons-status');
+        var save = document.getElementById('petal-egg-addons-save');
+        var csrf = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        var targetEggs = [];
+        var selectedChildEggIds = [];
+        var splitEggSelect = null;
+
+        function setStatus(message, isError) {
+            status.textContent = message;
+            status.className = isError ? 'text-danger' : 'text-muted';
+        }
+
+        function addAddon(addon) {
+            var column = document.createElement('div');
+            column.className = 'col-sm-6';
+            var checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = 'petal-egg-addon-' + addon.id;
+            checkbox.checked = Boolean(addon.enabled_for_egg);
+            checkbox.disabled = !addon.enabled;
+
+            var label = document.createElement('label');
+            label.htmlFor = checkbox.id;
+            label.textContent = ' ' + addon.name + (addon.enabled ? '' : ' (disabled globally)');
+
+            var description = document.createElement('p');
+            description.className = 'text-muted small';
+            description.textContent = addon.description;
+
+            var wrapper = document.createElement('div');
+            wrapper.className = 'checkbox checkbox-primary';
+            wrapper.appendChild(checkbox);
+            wrapper.appendChild(label);
+            wrapper.appendChild(description);
+            column.appendChild(wrapper);
+
+            if (addon.id === 'server-splitter' && addon.enabled) {
+                var splitRules = document.createElement('div');
+                splitRules.className = 'form-group';
+                var splitLabel = document.createElement('label');
+                splitLabel.textContent = 'Eggs allowed for child servers';
+                var splitHelp = document.createElement('p');
+                splitHelp.className = 'text-muted small';
+                splitHelp.textContent = 'Choose which eggs child servers may use. By default, children use this egg.';
+                splitEggSelect = document.createElement('select');
+                splitEggSelect.className = 'form-control';
+                splitEggSelect.multiple = true;
+                splitEggSelect.size = Math.min(8, Math.max(3, targetEggs.length));
+                targetEggs.forEach(function (egg) {
+                    var option = document.createElement('option');
+                    option.value = String(egg.id);
+                    option.textContent = egg.name;
+                    option.selected = selectedChildEggIds.map(String).indexOf(String(egg.id)) !== -1;
+                    splitEggSelect.appendChild(option);
+                });
+                splitRules.appendChild(splitLabel);
+                splitRules.appendChild(splitHelp);
+                splitRules.appendChild(splitEggSelect);
+                column.appendChild(splitRules);
+            }
+
+            list.appendChild(column);
+        }
+
+        fetch(endpoint, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+            .then(function (response) {
+                if (!response.ok) throw new Error('Could not load addon settings (' + response.status + ').');
+                return response.json();
+            })
+            .then(function (data) {
+                targetEggs = data.target_eggs || [];
+                selectedChildEggIds = data.split_child_egg_ids || [];
+                splitEggSelect = null;
+                list.textContent = '';
+                data.addons.forEach(addAddon);
+                setStatus('Addon visibility for this egg.', false);
+                save.disabled = false;
+            })
+            .catch(function (error) {
+                setStatus(error.message || 'Could not load addon settings.', true);
+            });
+
+        save.addEventListener('click', function () {
+            var payload = { addons: {} };
+            list.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach(function (checkbox) {
+                payload.addons[checkbox.id.replace('petal-egg-addon-', '')] = checkbox.checked;
+            });
+            if (splitEggSelect) {
+                payload.split_child_egg_ids = Array.from(splitEggSelect.selectedOptions).map(function (option) {
+                    return Number(option.value);
+                });
+            }
+            save.disabled = true;
+            setStatus('Saving addon settings...', false);
+
+            fetch(endpoint, {
+                method: 'PUT',
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify(payload),
+            })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('Could not save addon settings (' + response.status + ').');
+                    return response.json();
+                })
+                .then(function (data) {
+                    targetEggs = data.target_eggs || [];
+                    selectedChildEggIds = data.split_child_egg_ids || [];
+                    splitEggSelect = null;
+                    list.textContent = '';
+                    data.addons.forEach(addAddon);
+                    setStatus('Addon settings saved.', false);
+                })
+                .catch(function (error) {
+                    setStatus(error.message || 'Could not save addon settings.', true);
+                })
+                .finally(function () {
+                    save.disabled = false;
+                });
+        });
+    })();
+
     $('#pConfigFrom').select2();
     $('#deleteButton').on('mouseenter', function (event) {
         $(this).find('i').html(' Delete Egg');

@@ -7,6 +7,7 @@ import Switch from '@/components/elements/Switch';
 import { Button } from '@/components/elements/button';
 import NestSelector from '@/components/admin/link/NestSelector';
 import { AdminAddon, getAdminAddon, updateAdminAddon } from '@/api/admin/Addons';
+import { httpErrorToHuman } from '@/api/http';
 
 export default function AddonDetailContainer() {
     const { addon: addonId } = useParams<{ addon: string }>();
@@ -15,8 +16,12 @@ export default function AddonDetailContainer() {
     const [enabled, setEnabled] = useState(true);
     const [eggIds, setEggIds] = useState<number[]>([]);
     const [nestIds, setNestIds] = useState<number[]>([]);
+    const [sidebarName, setSidebarName] = useState('');
+    const [sidebarIcon, setSidebarIcon] = useState('PuzzleIcon');
+    const [maxSplits, setMaxSplits] = useState(4);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [saved, setSaved] = useState(false);
     const [error, setError] = useState('');
 
     useEffect(() => {
@@ -26,8 +31,15 @@ export default function AddonDetailContainer() {
                 setEnabled(value.enabled);
                 setEggIds(value.egg_ids);
                 setNestIds(value.nest_ids);
+                setSidebarName(typeof value.settings.sidebar_name === 'string' ? value.settings.sidebar_name : '');
+                setSidebarIcon(
+                    typeof value.settings.sidebar_icon === 'string' ? value.settings.sidebar_icon : 'PuzzleIcon'
+                );
+                setMaxSplits(
+                    typeof value.settings.max_splits === 'number' ? value.settings.max_splits : 4
+                );
             })
-            .catch((reason) => setError(reason instanceof Error ? reason.message : 'Could not load this addon.'))
+            .catch((reason) => setError(httpErrorToHuman(reason)))
             .finally(() => setLoading(false));
     }, [addonId]);
 
@@ -35,16 +47,23 @@ export default function AddonDetailContainer() {
         if (!addon) return;
         setSaving(true);
         setError('');
+        setSaved(false);
         try {
             const value = await updateAdminAddon(addon.id, {
                 enabled,
                 egg_ids: eggIds,
                 nest_ids: nestIds,
-                settings: addon.settings,
+                settings: {
+                    ...addon.settings,
+                    sidebar_name: sidebarName,
+                    sidebar_icon: sidebarIcon,
+                    ...(addon.id === 'server-splitter' ? { max_splits: maxSplits } : {}),
+                },
             });
             setAddon(value);
+            setSaved(true);
         } catch (reason) {
-            setError(reason instanceof Error ? reason.message : 'Could not save addon settings.');
+            setError(httpErrorToHuman(reason));
         } finally {
             setSaving(false);
         }
@@ -72,6 +91,11 @@ export default function AddonDetailContainer() {
                     {error && (
                         <div className='rounded-box border border-red-500/40 bg-red-900/20 p-4 text-sm text-red-100'>
                             {error}
+                        </div>
+                    )}
+                    {saved && (
+                        <div className='rounded-box border border-green-500/40 bg-green-900/20 p-4 text-sm text-green-100'>
+                            Addon settings saved.
                         </div>
                     )}
 
@@ -102,6 +126,67 @@ export default function AddonDetailContainer() {
                             setSelectedEggs={setEggIds}
                         />
                     </div>
+
+                    <div className='rounded-box border border-gray-500 bg-gray-700 p-5'>
+                        <h3 className='text-lg font-semibold text-gray-50'>Server sidebar</h3>
+                        <p className='mt-1 mb-4 text-sm text-gray-300'>
+                            Customize this addon’s label and icon in the server sidebar. Leave the label blank to use
+                            the default name.
+                        </p>
+                        <label className='mb-4 block text-sm text-gray-200'>
+                            Sidebar name
+                            <input
+                                className='mt-2 w-full rounded-component border border-gray-500 bg-gray-800 px-3 py-2 text-gray-50'
+                                value={sidebarName}
+                                onChange={(event) => setSidebarName(event.target.value)}
+                                maxLength={40}
+                            />
+                        </label>
+                        <label className='block text-sm text-gray-200'>
+                            Sidebar icon
+                            <select
+                                className='mt-2 w-full rounded-component border border-gray-500 bg-gray-800 px-3 py-2 text-gray-50'
+                                value={sidebarIcon}
+                                onChange={(event) => setSidebarIcon(event.target.value)}
+                            >
+                                <option value='PuzzleIcon'>Puzzle</option>
+                                <option value='AdjustmentsIcon'>Adjustments</option>
+                                <option value='CubeIcon'>Cube</option>
+                                <option value='DownloadIcon'>Download</option>
+                                <option value='TerminalIcon'>Terminal</option>
+                                <option value='CogIcon'>Settings</option>
+                                <option value='GlobeIcon'>Globe</option>
+                                <option value='ServerIcon'>Server</option>
+                                <option value='DatabaseIcon'>Database</option>
+                                <option value='CodeIcon'>Code</option>
+                                <option value='ShieldCheckIcon'>Shield</option>
+                                <option value='PhotographIcon'>Image</option>
+                                <option value='CloudDownloadIcon'>Cloud download</option>
+                                <option value='LightningBoltIcon'>Lightning</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    {addon.id === 'server-splitter' && (
+                        <div className='rounded-box border border-gray-500 bg-gray-700 p-5'>
+                            <h3 className='text-lg font-semibold text-gray-50'>Split limits</h3>
+                            <p className='mt-1 mb-4 text-sm text-gray-300'>
+                                Default maximum number of child servers per parent server. Set to zero to disable
+                                splitting for every server.
+                            </p>
+                            <label className='block text-sm text-gray-200'>
+                                Default maximum splits
+                                <input
+                                    type='number'
+                                    min={0}
+                                    max={20}
+                                    className='mt-2 w-full rounded-component border border-gray-500 bg-gray-800 px-3 py-2 text-gray-50'
+                                    value={maxSplits}
+                                    onChange={(event) => setMaxSplits(Math.max(0, Math.min(20, Number(event.target.value))))}
+                                />
+                            </label>
+                        </div>
+                    )}
 
                     <Button onClick={() => void save()} disabled={saving}>
                         {saving ? 'Saving...' : 'Save addon settings'}

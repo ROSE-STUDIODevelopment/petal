@@ -16,7 +16,7 @@ export interface MarketplaceProject {
     title: string;
     description: string;
     slug: string;
-    icon_url?: string;
+    icon_url?: string | null;
     downloads: number;
     categories?: string[];
     project_type: string;
@@ -28,6 +28,85 @@ export interface MarketplaceRelease {
     version_number: string;
     files: { filename: string; url: string; primary: boolean }[];
 }
+
+export interface MinecraftSoftware {
+    id: string;
+    name: string;
+}
+
+export interface MinecraftBuild {
+    build: number;
+    channel: string;
+    time: string;
+    promoted: boolean;
+    filename: string;
+    sha256: string;
+}
+
+export interface ServerSplitChild {
+    id: number;
+    name: string;
+    status: string | null;
+    memory: number;
+    cpu: number;
+    disk: number;
+}
+
+export interface ServerSplitterData {
+    limits: { memory: number; cpu: number; disk: number };
+    children: ServerSplitChild[];
+    split_count: number;
+    pending_count: number;
+    child_eggs: {
+        id: number;
+        name: string;
+        variables: {
+            name: string;
+            env_variable: string;
+            description: string | null;
+            default_value: string;
+            user_editable: boolean;
+            required: boolean;
+        }[];
+    }[];
+    max_splits: number;
+    can_manage: boolean;
+}
+
+export const getServerSplits = async (uuid: string): Promise<ServerSplitterData> => {
+    const { data } = await http.get(`/api/client/servers/${uuid}/addons/server-splitter/children`);
+    if (
+        !data.limits ||
+        !Array.isArray(data.children) ||
+        typeof data.split_count !== 'number' ||
+        typeof data.pending_count !== 'number' ||
+        !Array.isArray(data.child_eggs) ||
+        typeof data.max_splits !== 'number' ||
+        typeof data.can_manage !== 'boolean'
+    ) {
+        throw new Error('The server returned invalid splitter data.');
+    }
+
+    return data;
+};
+
+export const createServerSplit = async (
+    uuid: string,
+    input: {
+        name: string;
+        egg_id: number;
+        memory: number;
+        cpu: number;
+        disk: number;
+        environment: Record<string, string>;
+    }
+): Promise<void> => {
+    await http.post(`/api/client/servers/${uuid}/addons/server-splitter/children`, input);
+};
+
+export const deleteServerSplit = async (uuid: string, childId: number): Promise<void> => {
+    await http.delete(`/api/client/servers/${uuid}/addons/server-splitter/children/${childId}`);
+};
 
 export const getServerAddons = async (uuid: string): Promise<ServerAddon[]> => {
     const { data } = await http.get(`/api/client/servers/${uuid}/addons`);
@@ -73,4 +152,39 @@ export const getMarketplaceReleases = async (
     }
 
     return data.releases;
+};
+
+export const getMinecraftSoftware = async (uuid: string): Promise<{ software: MinecraftSoftware[]; jarFilename: string }> => {
+    const { data } = await http.get(`/api/client/servers/${uuid}/addons/minecraft-version-changer/software`);
+    if (!Array.isArray(data.software) || typeof data.jar_filename !== 'string') {
+        throw new Error('The server returned an invalid software list.');
+    }
+
+    return { software: data.software, jarFilename: data.jar_filename };
+};
+
+export const getMinecraftVersions = async (uuid: string, software: string): Promise<string[]> => {
+    const { data } = await http.get(
+        `/api/client/servers/${uuid}/addons/minecraft-version-changer/software/${encodeURIComponent(software)}/versions`
+    );
+    if (!Array.isArray(data.versions)) {
+        throw new Error('The software source returned an invalid version list.');
+    }
+
+    return data.versions;
+};
+
+export const getMinecraftBuilds = async (
+    uuid: string,
+    software: string,
+    version: string
+): Promise<MinecraftBuild[]> => {
+    const { data } = await http.get(
+        `/api/client/servers/${uuid}/addons/minecraft-version-changer/software/${encodeURIComponent(software)}/versions/${encodeURIComponent(version)}/builds`
+    );
+    if (!Array.isArray(data.builds)) {
+        throw new Error('The software source returned an invalid build list.');
+    }
+
+    return data.builds;
 };

@@ -9,6 +9,7 @@ export default function DatapackDownloaderContainer() {
             projectType='datapack'
             directory='/world/datapacks'
             allowedExtension='.zip'
+            editableDirectory
         />
     );
 }

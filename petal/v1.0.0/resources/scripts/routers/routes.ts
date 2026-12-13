@@ -20,13 +20,10 @@ import AccountSecurityContainer from '@/components/dashboard/account/AccountSecu
 
 const FileEditContainer = lazy(() => import('@/components/server/files/FileEditContainer'));
 const ScheduleEditContainer = lazy(() => import('@/components/server/schedules/ScheduleEditContainer'));
-const AddonsContainer = lazy(() => import('@/components/server/addons/AddonsContainer'));
 const PluginMarketplaceContainer = lazy(() => import('@/components/server/addons/PluginMarketplaceContainer'));
 const ModMarketplaceContainer = lazy(() => import('@/components/server/addons/ModMarketplaceContainer'));
 const ModpackDownloaderContainer = lazy(() => import('@/components/server/addons/ModpackDownloaderContainer'));
 const DatapackDownloaderContainer = lazy(() => import('@/components/server/addons/DatapackDownloaderContainer'));
-const FileDownloaderContainer = lazy(() => import('@/components/server/addons/FileDownloaderContainer'));
-const WorldInstallerContainer = lazy(() => import('@/components/server/addons/WorldInstallerContainer'));
 const MinecraftIconContainer = lazy(() => import('@/components/server/addons/MinecraftIconContainer'));
 const ServerPropertiesContainer = lazy(() => import('@/components/server/addons/ServerPropertiesContainer'));
 const HytaleModContainer = lazy(() => import('@/components/server/addons/HytaleModContainer'));
@@ -36,9 +33,10 @@ const FiveMArtifactContainer = lazy(() => import('@/components/server/addons/Fiv
 const DayZModContainer = lazy(() => import('@/components/server/addons/DayZModContainer'));
 const RustPluginContainer = lazy(() => import('@/components/server/addons/RustPluginContainer'));
 const PalworldModContainer = lazy(() => import('@/components/server/addons/PalworldModContainer'));
-const VersionSwitcherContainer = lazy(() => import('@/components/server/addons/VersionSwitcherContainer'));
-const EggSwitcherContainer = lazy(() => import('@/components/server/addons/EggSwitcherContainer'));
-const ServerDuplicatorContainer = lazy(() => import('@/components/server/addons/ServerDuplicatorContainer'));
+const MinecraftVersionChangerContainer = lazy(
+    () => import('@/components/server/addons/MinecraftVersionChangerContainer')
+);
+const ServerSplitterContainer = lazy(() => import('@/components/server/addons/ServerSplitterContainer'));
 
 /*
         ██╗██╗  ░██╗░░░░░░░██╗░█████╗░██████╗░███╗░░██╗  ██╗██╗
@@ -194,12 +192,6 @@ export default {
             component: CodeEditorContainer,
         },
         {
-            path: '/addons',
-            permission: 'file.create',
-            name: 'plugins',
-            component: AddonsContainer,
-        },
-        {
             path: '/addons/plugins',
             permission: 'file.create',
             name: undefined,
@@ -225,20 +217,6 @@ export default {
             permission: 'file.create',
             name: undefined,
             component: DatapackDownloaderContainer,
-            exact: true,
-        },
-        {
-            path: '/addons/files',
-            permission: 'file.create',
-            name: undefined,
-            component: FileDownloaderContainer,
-            exact: true,
-        },
-        {
-            path: '/addons/world',
-            permission: 'file.create',
-            name: undefined,
-            component: WorldInstallerContainer,
             exact: true,
         },
         {
@@ -305,24 +283,17 @@ export default {
             exact: true,
         },
         {
-            path: '/addons/version-switcher',
-            permission: 'startup.*',
+            path: '/addons/minecraft-version-changer',
+            permission: 'file.create',
             name: undefined,
-            component: VersionSwitcherContainer,
+            component: MinecraftVersionChangerContainer,
             exact: true,
         },
         {
-            path: '/addons/egg-switcher',
-            permission: 'startup.update',
-            name: undefined,
-            component: EggSwitcherContainer,
-            exact: true,
-        },
-        {
-            path: '/addons/server-duplicator',
+            path: '/addons/server-splitter',
             permission: null,
             name: undefined,
-            component: ServerDuplicatorContainer,
+            component: ServerSplitterContainer,
             exact: true,
         },
         {

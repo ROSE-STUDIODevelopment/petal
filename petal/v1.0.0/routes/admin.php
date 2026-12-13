@@ -64,6 +64,8 @@ Route::group(['prefix' => 'petal'], function () {
         Route::post('/preset', [Admin\Petal\PetalPresetController::class, 'import'])->name('admin.petal.preset.import');
 
         Route::get('/addons', [Admin\Petal\PetalAddonsController::class, 'index'])->name('admin.petal.addons');
+        Route::get('/addons/egg/{egg:id}', [Admin\Petal\PetalAddonsController::class, 'eggIndex'])->name('admin.petal.egg.addons');
+        Route::put('/addons/egg/{egg:id}', [Admin\Petal\PetalAddonsController::class, 'updateEgg']);
         Route::get('/addons/{addon}', [Admin\Petal\PetalAddonsController::class, 'show']);
         Route::put('/addons/{addon}', [Admin\Petal\PetalAddonsController::class, 'update']);
     });

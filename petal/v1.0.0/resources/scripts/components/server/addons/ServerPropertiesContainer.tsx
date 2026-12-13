@@ -9,6 +9,8 @@ import getFileContents from '@/api/server/files/getFileContents';
 import saveFileContents from '@/api/server/files/saveFileContents';
 import { getServerAddon } from '@/api/server/addons';
 import useFlash from '@/plugins/useFlash';
+import { httpErrorToHuman } from '@/api/http';
+import { isAxiosError } from 'axios';
 
 const textareaClass =
     'min-h-[28rem] w-full rounded-component border border-gray-500 bg-gray-900 p-4 font-mono text-sm text-gray-100 focus:border-petal focus:outline-none';
@@ -18,17 +20,36 @@ export default function ServerPropertiesContainer() {
     const { addError, addFlash } = useFlash();
     const [content, setContent] = useState('');
     const [loading, setLoading] = useState(true);
+    const [available, setAvailable] = useState<boolean | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
+    const [fileMissing, setFileMissing] = useState(false);
 
     useEffect(() => {
         let active = true;
-        Promise.all([getServerAddon(uuid, 'server-properties'), getFileContents(uuid, '/server.properties')])
-            .then(([, file]) => {
+        let addonAvailable = false;
+        getServerAddon(uuid, 'server-properties')
+            .then(() => {
+                addonAvailable = true;
+                if (active) setAvailable(true);
+                return getFileContents(uuid, 'server.properties');
+            })
+            .then((file) => {
                 if (active) setContent(file);
             })
             .catch((reason) => {
-                if (active) setError(reason instanceof Error ? reason.message : 'Could not load server.properties.');
+                if (!active) return;
+                if (!addonAvailable) {
+                    setAvailable(false);
+                    setError(httpErrorToHuman(reason));
+                    return;
+                }
+                if (isAxiosError(reason) && reason.response?.status === 404) {
+                    setFileMissing(true);
+                    setContent('');
+                    return;
+                }
+                setError(httpErrorToHuman(reason));
             })
             .finally(() => {
                 if (active) setLoading(false);
@@ -44,14 +65,15 @@ export default function ServerPropertiesContainer() {
         setSaving(true);
         setError('');
         try {
-            await saveFileContents(uuid, '/server.properties', content);
+            await saveFileContents(uuid, 'server.properties', content);
+            setFileMissing(false);
             addFlash({
                 type: 'success',
                 key: 'server-properties',
-                message: 'server.properties was saved. Restart the server for changes to take effect.',
+                message: `server.properties was ${fileMissing ? 'created' : 'saved'}. Restart the server for changes to take effect.`,
             });
         } catch (reason) {
-            const message = reason instanceof Error ? reason.message : 'Could not save server.properties.';
+            const message = httpErrorToHuman(reason);
             setError(message);
             addError({ key: 'server-properties', message });
         } finally {
@@ -61,8 +83,12 @@ export default function ServerPropertiesContainer() {
 
     return (
         <ServerContentBlock title='Server Properties' icon={PuzzleIcon} showFlashKey='server-properties'>
-            {loading ? (
+            {loading || available === null ? (
                 <Spinner centered />
+            ) : !available ? (
+                <div className='m-6 rounded-box border border-dashed border-gray-500 p-8 text-center text-gray-300'>
+                    {error || 'This addon is disabled or incompatible with this server.'}
+                </div>
             ) : error && !content ? (
                 <div className='m-6 rounded-box border border-red-500/40 bg-red-900/20 p-4 text-sm text-red-100'>
                     {error}
@@ -74,6 +100,11 @@ export default function ServerPropertiesContainer() {
                         Edit the server.properties file directly. Preserve the Java properties format; restart the
                         server after saving for changes to take effect.
                     </p>
+                    {fileMissing && (
+                        <div className='rounded-box border border-yellow-500/40 bg-yellow-900/20 p-4 text-sm text-yellow-100'>
+                            This server does not have a <code>server.properties</code> file yet. Saving will create it.
+                        </div>
+                    )}
                     {error && (
                         <div className='rounded-box border border-red-500/40 bg-red-900/20 p-4 text-sm text-red-100'>
                             {error}
