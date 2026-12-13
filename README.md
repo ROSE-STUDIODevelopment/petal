@@ -1,12 +1,13 @@
-# Petal for Pterodactyl Panel For The Dev
+# Petal — Theme and Addon Pack for Pterodactyl
 
-Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. It packages a Petal-branded client experience, an admin theme studio, appearance presets, panel integrations, and operational Artisan commands as a versioned panel overlay.
+Petal is a visual theme and addon pack for Pterodactyl Panel. It includes a Petal-branded client experience, an admin Theme Studio, appearance presets, Minecraft server tools, and Artisan commands for installation and maintenance.
 
-> **Important:** this repository is not a complete Pterodactyl installation. It does not contain a root `artisan`, Composer project, or frontend package manifest. Install and run the overlay from a compatible Pterodactyl Panel checkout.
+> **Before installing:** this repository is a theme overlay, not a complete Pterodactyl Panel installation. You need an existing, working panel checkout. Back up the panel and database before installing or updating, and review the [license](LICENSE) before using Petal.
 
 ## Contents
 
 - [Highlights](#highlights)
+- [Minecraft tools](#minecraft-tools)
 - [Release layout](#release-layout)
 - [Requirements](#requirements)
 - [Install Petal](#install-petal)
@@ -20,6 +21,7 @@ Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. I
 - [Developer guide](#developer-guide)
 - [Troubleshooting](#troubleshooting)
 - [Security and operations](#security-and-operations)
+- [License](#license)
 
 ## Highlights
 
@@ -29,13 +31,27 @@ Petal is a visual theme and interface enhancement suite for Pterodactyl Panel. I
 | Appearance | Fifteen built-in presets, custom presets, live token overrides, background image, login layouts, radius and glass settings |
 | Admin | Theme Studio and Petal configuration sections for styling, colors, navigation, announcements, widgets, social links, mail and advanced options |
 | Dashboard | Server organization, card/table presentation, filtering, favorites/folders, ordering and quick actions |
-| Server pages | Console enhancements, resource views, file tools, databases, backups, schedules, startup variables, subuser tools and a server add-on installer |
+| Server pages | Console enhancements, resource views, file tools, databases, backups, schedules, startup variables, subuser tools and Minecraft integrations |
 | Operations | Interactive manager, install/update/repair/diagnostics, preset switching, settings export/import and reset |
 | Compatibility | Petal frontend resources and Blade layouts run without framework-extension dependencies |
 
-The exact set of controls displayed depends on the target panel version, permissions, installed dependencies and enabled Petal settings.
+The exact set of controls displayed depends on the target panel version, user permissions, installed dependencies and enabled Petal settings.
 
-The server sidebar exposes one Minecraft Marketplace addon with a type filter for plugins, mods, modpacks, and datapacks, alongside MCJars server version, configuration, and server icon integrations and the Petal-native server splitter. The bundled Minecraft pack implementations support provider search and installs, available files and versions, visual configuration editing, automatic 64 by 64 icon resizing, and version selection. CurseForge features require `CURSEFORGE_API_KEY` in the panel environment. MCJars downloads are restricted to HTTPS JAR URLs on `mcjars.app` and its subdomains. Panel administrators can enable or disable addons, restrict them by egg or nest, customize sidebar labels and icons, and configure which eggs child servers may use. Disabling an addon hides its server UI while preserving its configuration.
+## Minecraft tools
+
+The Minecraft tools are server-side integrations. They appear only when enabled by a panel administrator and when the server is allowed by its egg or nest settings.
+
+| Tool | What it does |
+| --- | --- |
+| **Marketplace** | One page for searching and installing plugins, mods, modpacks, or datapacks. Select the content type from the page's Type filter, search for a project, choose an available release, then install it to the displayed destination. |
+| **Minecraft Config Editor** | Edit supported Minecraft server configuration files in the panel. |
+| **Minecraft Version Changer** | Browse supported PaperMC and MCJars server software, versions, and builds. |
+| **Minecraft Server Icon** | Upload a PNG image; Petal resizes it to the Minecraft server icon dimensions. |
+| **Server Splitter** | Create and manage child servers from resources available to the parent server, subject to administrator configuration and panel permissions. |
+
+The Marketplace's project sources and available releases depend on the selected type and provider support. CurseForge-backed features require `CURSEFORGE_API_KEY` in the panel's `.env`. MCJars downloads are restricted to HTTPS JAR URLs on `mcjars.app` and its subdomains. If a Marketplace category, release, or tool is missing, ask the panel administrator to verify its configuration and the server's egg or nest eligibility.
+
+Administrators can enable or disable Petal addons, restrict them by egg or nest, customize supported sidebar labels and icons, and configure which eggs child servers may use. Disabling an addon hides its server UI while preserving its configuration.
 
 ## Release layout
 
@@ -56,7 +72,7 @@ The repository is deliberately an overlay rather than a fork of the complete pan
     └── routes/
 ```
 
-During installation, the versioned release directories are overlaid into the panel root. Panel-specific files outside Petal's managed paths remain in place. The bootstrap process does not replace `.env` or the panel's `storage/` data.
+During installation, the versioned release directories are overlaid into the panel root. Panel-specific files outside Petal's managed paths remain in place. The bootstrap process does not overwrite `.env` or existing panel storage data; it writes Petal metadata and backups under `storage/app/petal/`.
 
 ## Requirements
 
@@ -65,7 +81,7 @@ During installation, the versioned release directories are overlaid into the pan
 - A compatible Pterodactyl Panel checkout with a working `artisan` command.
 - PHP 8.2 or newer for the Petal command suite.
 - A database connection configured by the panel.
-- Git and PHP CLI for the bootstrap scripts.
+- `curl`, Git and PHP CLI for the remote bootstrap scripts.
 - Node.js and Yarn for frontend dependency installation and production builds.
 - Write access to the panel paths being updated. The manager also attempts to set ownership for a detected web-server user (`www-data`, `nginx`, `apache`, or `http`).
 
@@ -102,6 +118,8 @@ bash <(curl -fsSL https://raw.githubusercontent.com/Axolqt/petal/main/petal.sh) 
 
 The menu's **Install Petal Theme** action checks PHP, Node/Yarn, writable storage/cache paths, database connectivity and the release source. It backs up managed panel files, installs missing Petal frontend dependencies, runs migrations, builds production assets, refreshes caches, brings the panel out of maintenance mode and repairs permissions.
 
+Run the bootstrapper as a system account that can write the panel files and run the required panel commands. Do not run it against a production panel until you have a separate, restorable database and filesystem backup. The installer does not overwrite `.env` or existing panel storage data, but it changes managed panel files, frontend dependencies, database schema, and compiled assets.
+
 ### Non-interactive install
 
 Select an action without opening the menu:
@@ -133,8 +151,9 @@ php artisan petal:install
 1. Sign in as a panel administrator.
 2. Open `/admin/petal/theme`.
 3. Select a preset and save the desired branding and appearance settings.
-4. Review the rest of the Petal admin sections and client appearance settings.
-5. Check the browser console and panel logs for errors after the first page load.
+4. Review the Petal admin sections, including addon settings, and enable the tools you want clients to use.
+5. For Minecraft Marketplace features backed by CurseForge, add `CURSEFORGE_API_KEY` to the panel `.env` if needed, then clear the config cache with `php artisan config:clear`.
+6. Check the browser console and panel logs for errors after the first page load.
 
 ## Update Petal
 
@@ -284,6 +303,7 @@ Exports contain the current Petal config and saved settings. Treat export files 
 - User appearance options, including Petal presets and terminal display preferences.
 - Server navigation, console views and resource charts.
 - File, database, backup, schedule, startup-variable and subuser workflows.
+- Minecraft Marketplace with a Type filter for plugins, mods, modpacks, and datapacks, plus configuration editing, version changing, server icons, and Server Splitter when enabled.
 - Account and activity-related views included in the release.
 
 ### Administrator areas
@@ -427,6 +447,14 @@ Check PHP syntax with `php -l` on the affected command. If the panel still fails
 4. Review the first TypeScript/Webpack error; later errors may be cascading.
 5. Use the panel's supported dependency versions. Petal installs its missing declared packages but does not replace the panel's build configuration.
 
+### Minecraft Marketplace is empty or has no releases
+
+- Confirm the Marketplace addon is enabled in the Petal admin settings and the server's egg or nest is allowed.
+- Select the desired content type with the Marketplace **Type** filter; each type has its own search and release results.
+- Check that the selected project has releases supported by the server's Minecraft version and software.
+- For CurseForge-backed content, verify `CURSEFORGE_API_KEY` is set in the panel `.env`, then run `php artisan config:clear`.
+- Review the panel log for provider or API errors. Provider availability and project releases can change independently of Petal.
+
 ### Theme settings do not appear
 
 - Run `php artisan migrate --force` and verify `petal_settings` exists.
@@ -460,4 +488,4 @@ If installation failed, inspect the command output before retrying and restore f
 
 ## License
 
-The root `LICENSE` is the canonical Petal product license and is also included in the versioned release overlay. It expressly permits the copyright holder to distribute and sell Petal, including through commercial marketplaces. Purchasers may install and modify their copy for their own panel use, but may not redistribute or resell the package. Third-party dependencies and assets remain under their respective licenses.
+Petal is distributed under the custom terms in [`LICENSE`](LICENSE), not under an open-source license. The license grants purchasers a perpetual, worldwide, non-exclusive, non-transferable right to install and use their purchased copy on their own Pterodactyl panel instance(s), and to modify it for their own use. It prohibits purchasers from reselling, sublicensing, publishing, or redistributing Petal or substantial portions of its source or assets. Access to this source repository does not grant additional rights. Third-party components and assets are governed by their own licenses. Read the complete license before installing or distributing Petal; the root `LICENSE` is also included in the versioned release overlay.
