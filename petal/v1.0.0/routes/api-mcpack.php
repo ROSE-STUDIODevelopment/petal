@@ -43,14 +43,3 @@ Route::group(['prefix' => '/configs'], function () {
     Route::get('/', [Client\Servers\Minecraft\ConfigEditor\ConfigEditorController::class, 'index']);
     Route::post('/save', [Client\Servers\Minecraft\ConfigEditor\ConfigEditorController::class, 'save']);
 });
-
-Route::group(['prefix' => '/worlds'], function () {
-    Route::get('/', [Client\Servers\Minecraft\Worlds\WorldController::class, 'index']);
-    Route::get('/installed', [Client\Servers\Minecraft\Worlds\WorldController::class, 'installed']);
-    Route::post('/delete', [Client\Servers\Minecraft\Worlds\WorldController::class, 'deleteWorld']);
-    Route::post('/set-active', [Client\Servers\Minecraft\Worlds\WorldController::class, 'setActiveWorld']);
-    Route::get('/{world}/versions', [Client\Servers\Minecraft\Worlds\WorldController::class, 'versions']);
-    Route::post('/install', [Client\Servers\Minecraft\Worlds\WorldController::class, 'store']);
-    Route::get('/download-status/{downloadId}', [Client\Servers\Minecraft\Worlds\WorldController::class, 'downloadStatus']);
-    Route::post('/query', [Client\Servers\Minecraft\Worlds\WorldController::class, 'queryFile']);
-});

@@ -23,7 +23,6 @@ return new class extends Migration
     private const ACTIVE_ADDONS = [
         'minecraft-version-changer',
         'minecraft-config-editor',
-        'minecraft-world-installer',
         'server-splitter',
     ];
 

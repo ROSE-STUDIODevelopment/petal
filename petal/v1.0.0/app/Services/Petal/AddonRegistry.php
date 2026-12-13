@@ -35,11 +35,6 @@ class AddonRegistry
             'description' => 'Edit supported Minecraft server configuration files from the panel.',
             'kind' => 'minecraft-config-editor',
         ],
-        'minecraft-world-installer' => [
-            'name' => 'World Installer',
-            'description' => 'Browse and install Minecraft worlds from CurseForge.',
-            'kind' => 'minecraft-world-installer',
-        ],
         'minecraft-version-changer' => [
             'name' => 'Minecraft Version Changer',
             'description' => 'Browse PaperMC and MCJars server software, versions, and JAR builds.',

@@ -44,29 +44,6 @@ export interface MinecraftBuild {
     download_url?: string;
 }
 
-export interface MinecraftWorldProject {
-    id: number;
-    name: string;
-    summary: string;
-    slug: string;
-    downloads: number;
-    icon_url: string | null;
-}
-
-export interface MinecraftWorldFile {
-    id: number;
-    name: string;
-    filename: string;
-    size: number;
-    game_versions: string[];
-    download_url: string;
-}
-
-export interface MinecraftWorldSearch {
-    projects: MinecraftWorldProject[];
-    pagination: { page: number; page_size: number; total: number };
-}
-
 export interface ServerSplitChild {
     id: number;
     name: string;
@@ -213,35 +190,4 @@ export const getMinecraftBuilds = async (
     }
 
     return data.builds;
-};
-
-export const searchMinecraftWorlds = async (
-    uuid: string,
-    query: string,
-    page = 1
-): Promise<MinecraftWorldSearch> => {
-    const { data } = await http.get(`/api/client/servers/${uuid}/addons/minecraft-world-installer/search`, {
-        params: { query: query.trim() || undefined, page },
-    });
-    if (
-        !Array.isArray(data.projects) ||
-        typeof data.pagination?.page !== 'number' ||
-        typeof data.pagination?.page_size !== 'number' ||
-        typeof data.pagination?.total !== 'number'
-    ) {
-        throw new Error('The world marketplace returned an invalid project list.');
-    }
-
-    return data;
-};
-
-export const getMinecraftWorldFiles = async (uuid: string, projectId: number): Promise<MinecraftWorldFile[]> => {
-    const { data } = await http.get(
-        `/api/client/servers/${uuid}/addons/minecraft-world-installer/projects/${projectId}/files`
-    );
-    if (!Array.isArray(data.files)) {
-        throw new Error('The world marketplace returned an invalid release list.');
-    }
-
-    return data.files;
 };

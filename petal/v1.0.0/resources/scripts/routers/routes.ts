@@ -27,7 +27,6 @@ const DatapackDownloaderContainer = lazy(
     () => import('@/components/server/minecraft/datapacks/DatapackContainer')
 );
 const MinecraftConfigEditorContainer = lazy(() => import('@/components/server/minecraft/config/ConfigEditorContainer'));
-const MinecraftWorldInstallerContainer = lazy(() => import('@/components/server/minecraft/worlds/WorldContainer'));
 const MinecraftVersionChangerContainer = lazy(() => import('@/components/server/minecraft/versions/VersionContainer'));
 const ServerSplitterContainer = lazy(() => import('@/components/server/addons/ServerSplitterContainer'));
 
@@ -217,13 +216,6 @@ export default {
             permission: 'file.create',
             name: undefined,
             component: MinecraftConfigEditorContainer,
-            exact: true,
-        },
-        {
-            path: '/minecraft/worlds',
-            permission: 'file.create',
-            name: undefined,
-            component: MinecraftWorldInstallerContainer,
             exact: true,
         },
         {
