@@ -7,7 +7,7 @@ import Code from './Code';
 import Icon from '@/components/admin/elements/IconMap';
 import getServers from '@/api/getServers';
 import getServer, { Server } from '@/api/server/getServer';
-import powerAction from '@/api/server/powerAction';
+import sendPowerAction, { ServerPowerAction } from '@/api/server/sendPowerAction';
 import { LinkCategory, LinkItem } from '@/api/admin/Link';
 import { ApplicationStore } from '@/state';
 import { LuCornerDownLeft } from 'react-icons/lu';
@@ -32,10 +32,15 @@ const QUICK_LINKS = [
     { label: 'API Keys', icon: 'HiOutlineKey', path: '/account/api-keys' },
 ];
 
-const SERVER_ACTIONS = [
-    { label: 'Start Server', icon: 'HiOutlinePlay', permission: 'control.start', signal: 'power.start' },
-    { label: 'Restart Server', icon: 'HiOutlineRefresh', permission: 'control.restart', signal: 'power.restart' },
-    { label: 'Stop Server', icon: 'HiOutlineStop', permission: 'control.stop', signal: 'power.stop' },
+const SERVER_ACTIONS: {
+    label: string;
+    icon: string;
+    permission: string;
+    signal: ServerPowerAction | 'backup.create';
+}[] = [
+    { label: 'Start Server', icon: 'HiOutlinePlay', permission: 'control.start', signal: 'start' },
+    { label: 'Restart Server', icon: 'HiOutlineRefresh', permission: 'control.restart', signal: 'restart' },
+    { label: 'Stop Server', icon: 'HiOutlineStop', permission: 'control.stop', signal: 'stop' },
     { label: 'Create Backup', icon: 'HiOutlineArchive', permission: 'backup.create', signal: 'backup.create' },
 ];
 
@@ -179,8 +184,8 @@ export default () => {
                 onSelect: () => {
                     clearFlashes();
 
-                    if (action.signal.includes('power.')) {
-                        powerAction(server.uuid, action.signal.replace('power.', ''))
+                    if (action.signal === 'start' || action.signal === 'restart' || action.signal === 'stop') {
+                        sendPowerAction(server.uuid, action.signal)
                             .then(() => {
                                 addFlash({
                                     type: 'success',

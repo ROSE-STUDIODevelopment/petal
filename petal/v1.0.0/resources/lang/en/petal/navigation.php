@@ -44,7 +44,7 @@ return [
     'logout' => 'Logout',
     'server' => [
         'power' => [
-            'success' => '{{action}} completed successfully.',
+            'success' => '{{action}} command sent.',
             'error' => 'The server power action failed.',
         ],
         'backup' => [
