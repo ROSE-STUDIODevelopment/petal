@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import classNames from 'classnames';
 import MessageBox from '@/components/MessageBox';
 import Portal from '@/components/elements/Portal';
 import { useStoreState, useStoreActions } from 'easy-peasy';
@@ -28,7 +29,10 @@ const FlashMessageRender = ({ byKey, className }: Props) => {
     return flashes.length ? (
         <Portal>
             <div
-                className={`${className ? className : ''} fixed bottom-0 right-0 z-50 flex max-h-[50vh] w-full flex-col items-end gap-2 overflow-y-auto p-4 pointer-events-none`}
+                className={classNames(
+                    'pointer-events-none fixed bottom-0 right-0 z-50 flex max-h-[50vh] w-full flex-col items-end gap-2 overflow-y-auto p-4',
+                    className
+                )}
                 aria-live='polite'
             >
                 {flashes.map((flash, index) => (
